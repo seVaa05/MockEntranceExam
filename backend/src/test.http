@@ -1,0 +1,13 @@
+POST http://localhost:8080/api/candidates
+Content-Type: application/json
+
+{
+  "firstName": "Petar",
+  "lastName": "Petrovic",
+  "email": "petar.petrovic@example.com",
+  "password": "test123",
+  "active": true,
+  "jmbg": "0101000712345",
+  "phone": "0601234567",
+  "address": "Bulevar kralja Aleksandra 73"
+}

@@ -13,7 +13,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @Entity
-@Table(name="Administrator")
+@Table(name="administrator")
 @PrimaryKeyJoinColumn(name="id")
 public class Administrator extends User{
     @Column(name = "employee_num",nullable = false,unique = true)

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "RegistrationItem")
+@Table(name = "registration_item")
 public class RegistrationItem {
     @EmbeddedId
     private RegistrationItemId id;

@@ -1,39 +1,21 @@
 package rs.ac.bg.fon.backend.services.impl;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import rs.ac.bg.fon.backend.dto.AdministratorDto;
-import rs.ac.bg.fon.backend.dto.UserDto;
-import rs.ac.bg.fon.backend.services.UserService;
-
-import java.util.List;
+import rs.ac.bg.fon.backend.entities.Administrator;
+import rs.ac.bg.fon.backend.mapper.AdministratorMapper;
+import rs.ac.bg.fon.backend.repository.AdministratorRepository;
 
 
 @Service
-public class AdministratorServiceImpl implements UserService<AdministratorDto> {
-
-    @Override
-    public AdministratorDto createUserDto(AdministratorDto userDto) {
-        return null;
-    }
-
-    @Override
-    public AdministratorDto getUserById(Long userId) {
-        return null;
-    }
-
-    @Override
-    public List<AdministratorDto> getAllUser() {
-        return List.of();
-    }
-
-    @Override
-    public AdministratorDto updateUser(Long userId, AdministratorDto updatedUser) {
-        return null;
-    }
-
-
-    @Override
-    public void deleteUser(Long employeeId) {
-
+public class AdministratorServiceImpl extends UserServiceImpl<Administrator,AdministratorDto> {
+    public AdministratorServiceImpl(AdministratorRepository administratorRepository, EntityManager entityManager) {
+        super(
+                administratorRepository,
+                entityManager,
+                AdministratorMapper::mapToAdministratorDto,
+                AdministratorMapper::mapToAdministrator
+        );
     }
 }

@@ -8,7 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "User")
+@Table(name = "user")
 @Inheritance(strategy = InheritanceType.JOINED)
 @AllArgsConstructor
 public abstract class User {

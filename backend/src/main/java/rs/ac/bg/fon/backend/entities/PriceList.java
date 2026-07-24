@@ -10,7 +10,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Entity
-@Table(name = "PriceList")
+@Table(name = "price_list")
 public class PriceList {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

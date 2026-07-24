@@ -7,7 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "Candidate")
+@Table(name = "candidate")
 @PrimaryKeyJoinColumn(name="id")
 public class Candidate extends User{
 
