@@ -23,6 +23,11 @@ public class Candidate extends User{
     public Candidate() {
     }
 
+    @Override
+    public String getClassName() {
+        return "candidate";
+    }
+
     public Candidate(Long id, String firstName, String lastName, String email,
                      String password, boolean active, String jmbg, String phone, String address) {
         super(id, firstName, lastName, email, password, active);

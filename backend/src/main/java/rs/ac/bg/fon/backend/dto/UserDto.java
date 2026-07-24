@@ -21,4 +21,6 @@ public abstract class UserDto implements Serializable {
 
     public UserDto() {
     }
+
+    public abstract String getClassName();
 }

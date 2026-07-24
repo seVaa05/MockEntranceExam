@@ -23,6 +23,11 @@ public class Administrator extends User{
 
     }
 
+    @Override
+    public String getClassName() {
+        return "administrator";
+    }
+
     public Administrator(Long id, String firstName, String lastName, String email,
                          String password, boolean active, Long employeeNum) {
         super(id, firstName, lastName, email, password, active);

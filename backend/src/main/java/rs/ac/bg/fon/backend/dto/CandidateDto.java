@@ -24,4 +24,9 @@ public class CandidateDto extends UserDto implements Serializable {
         this.phone = phone;
         this.address = address;
     }
+
+    @Override
+    public String getClassName() {
+        return "candidate";
+    }
 }

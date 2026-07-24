@@ -22,4 +22,9 @@ public class AdministratorDto extends UserDto implements Serializable {
         super(id, firstName, lastName, email, password, active);
         this.employeeNum = employeeNum;
     }
+
+    @Override
+    public String getClassName() {
+        return "administrator";
+    }
 }
