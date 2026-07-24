@@ -1,6 +1,7 @@
 package rs.ac.bg.fon.backend.services.impl;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.UserDto;
@@ -43,13 +44,15 @@ public abstract class UserServiceImpl<E extends User, D extends UserDto>
     }
 
     @Override
+    @Transactional(readOnly = true)
     public D getUserById(Long userId) {
         return repository.findById(userId)
                 .map(toDto)
-                .orElse(null);
+                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + userId));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<D> getAllUser() {
         return repository.findAll()
                 .stream()
@@ -58,12 +61,23 @@ public abstract class UserServiceImpl<E extends User, D extends UserDto>
     }
 
     @Override
+    @Transactional
     public void deleteUser(Long id) {
+        if (!repository.existsById(id)) {
+            throw new EntityNotFoundException("User not found with id: " + id);
+        }
         repository.deleteById(id);
     }
 
     @Override
+    @Transactional
     public D updateUser(Long userId, D updatedUser) {
-        return null;
+        if (!repository.existsById(userId)) {
+            throw new EntityNotFoundException("User not found with id: " + userId);
+        }
+
+        updatedUser.setId(userId);
+        E saved = repository.saveAndFlush(toEntity.apply(updatedUser));
+        return toDto.apply(saved);
     }
 }
