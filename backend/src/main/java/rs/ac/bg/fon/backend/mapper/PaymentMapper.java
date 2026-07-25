@@ -12,10 +12,8 @@ public class PaymentMapper {
                 payment.getRegistration().getId(),
                 payment.getAdministrator().getId(),
                 payment.getAmount(),
-                payment.getPaymentDate(),
-                payment.getRecordedAt(),
-                payment.getTransactionReference(),
-                payment.getNote());
+                payment.getDeadline(),
+                payment.getRecordedAt());
     }
 
     public static Payment mapToPayment(PaymentDto paymentDto, Registration registration, Administrator administrator){
@@ -24,9 +22,7 @@ public class PaymentMapper {
                 registration,
                 administrator,
                 paymentDto.getAmount(),
-                paymentDto.getPaymentDate(),
-                paymentDto.getRecordedAt(),
-                paymentDto.getTransactionReference(),
-                paymentDto.getNote());
+                paymentDto.getDeadline(),
+                paymentDto.getRecordedAt());
     }
 }

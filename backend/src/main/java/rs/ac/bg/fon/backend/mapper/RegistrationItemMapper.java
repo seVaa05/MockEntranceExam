@@ -11,7 +11,8 @@ public class RegistrationItemMapper {
         return new RegistrationItemDto(
                 registrationItem.getId().getRegistrationId(),
                 registrationItem.getId().getTermId(),
-                registrationItem.getPrice());
+                registrationItem.getPrice(),
+                registrationItem.getSerialNumber());
     }
 
     public static RegistrationItem mapToRegistrationItem(
@@ -27,6 +28,7 @@ public class RegistrationItemMapper {
                 id,
                 registration,
                 term,
-                registrationItemDto.getPrice());
+                registrationItemDto.getPrice(),
+                registrationItemDto.getSerialNumber());
     }
 }

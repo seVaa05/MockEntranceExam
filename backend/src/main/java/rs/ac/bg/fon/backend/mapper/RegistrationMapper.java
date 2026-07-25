@@ -12,9 +12,7 @@ public class RegistrationMapper {
                 registration.getCreatedAt(),
                 registration.getTotalCost(),
                 registration.getStatus(),
-                registration.getReferenceNumber(),
-                registration.getCancellationDate(),
-                registration.getPaymentDeadline());
+                registration.getCancellationDate());
     }
 
     public static Registration mapToRegistration(RegistrationDto registrationDto, Candidate candidate){
@@ -24,8 +22,6 @@ public class RegistrationMapper {
                 registrationDto.getCreatedAt(),
                 registrationDto.getTotalCost(),
                 registrationDto.getStatus(),
-                registrationDto.getReferenceNumber(),
-                registrationDto.getCancellationDate(),
-                registrationDto.getPaymentDeadline());
+                registrationDto.getCancellationDate());
     }
 }

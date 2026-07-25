@@ -4,10 +4,10 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.TermDto;
-import rs.ac.bg.fon.backend.entities.Exam;
+import rs.ac.bg.fon.backend.entities.Administrator;
 import rs.ac.bg.fon.backend.entities.Term;
 import rs.ac.bg.fon.backend.mapper.TermMapper;
-import rs.ac.bg.fon.backend.repository.ExamRepository;
+import rs.ac.bg.fon.backend.repository.AdministratorRepository;
 import rs.ac.bg.fon.backend.repository.TermRepository;
 import rs.ac.bg.fon.backend.services.TermService;
 
@@ -17,18 +17,18 @@ import java.util.List;
 public class TermServiceImpl implements TermService {
 
     private final TermRepository termRepository;
-    private final ExamRepository examRepository;
+    private final AdministratorRepository administratorRepository;
 
-    public TermServiceImpl(TermRepository termRepository, ExamRepository examRepository) {
+    public TermServiceImpl(TermRepository termRepository, AdministratorRepository administratorRepository) {
         this.termRepository = termRepository;
-        this.examRepository = examRepository;
+        this.administratorRepository = administratorRepository;
     }
 
     @Override
     @Transactional
     public TermDto createTerm(TermDto termDto) {
-        Exam exam = getExam(termDto.getExamId());
-        Term savedTerm = termRepository.save(TermMapper.mapToTerm(termDto, exam));
+        Administrator administrator = getAdministrator(termDto.getAdministratorId());
+        Term savedTerm = termRepository.save(TermMapper.mapToTerm(termDto, administrator));
         return TermMapper.mapToTermDto(savedTerm);
     }
 
@@ -57,8 +57,8 @@ public class TermServiceImpl implements TermService {
         }
 
         updatedTerm.setId(termId);
-        Exam exam = getExam(updatedTerm.getExamId());
-        Term savedTerm = termRepository.save(TermMapper.mapToTerm(updatedTerm, exam));
+        Administrator administrator = getAdministrator(updatedTerm.getAdministratorId());
+        Term savedTerm = termRepository.save(TermMapper.mapToTerm(updatedTerm, administrator));
         return TermMapper.mapToTermDto(savedTerm);
     }
 
@@ -71,8 +71,8 @@ public class TermServiceImpl implements TermService {
         termRepository.deleteById(termId);
     }
 
-    private Exam getExam(Long examId) {
-        return examRepository.findById(examId)
-                .orElseThrow(() -> new EntityNotFoundException("Exam not found with id: " + examId));
+    private Administrator getAdministrator(Long administratorId) {
+        return administratorRepository.findById(administratorId)
+                .orElseThrow(() -> new EntityNotFoundException("Administrator not found with id: " + administratorId));
     }
 }

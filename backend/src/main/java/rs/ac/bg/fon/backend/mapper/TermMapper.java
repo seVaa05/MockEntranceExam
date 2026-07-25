@@ -1,29 +1,25 @@
 package rs.ac.bg.fon.backend.mapper;
 
 import rs.ac.bg.fon.backend.dto.TermDto;
-import rs.ac.bg.fon.backend.entities.Exam;
+import rs.ac.bg.fon.backend.entities.Administrator;
 import rs.ac.bg.fon.backend.entities.Term;
 
 public class TermMapper {
     public static TermDto mapToTermDto(Term term){
         return new TermDto(
                 term.getId(),
-                term.getExam().getId(),
+                term.getAdministrator().getId(),
                 term.getStartsAt(),
                 term.getAddress(),
-                term.getCapacity(),
-                term.getRegistrationDeadline(),
-                term.getStatus());
+                term.getExam());
     }
 
-    public static Term mapToTerm(TermDto termDto, Exam exam){
+    public static Term mapToTerm(TermDto termDto, Administrator administrator){
         return new Term(
                 termDto.getId(),
-                exam,
+                administrator,
                 termDto.getStartsAt(),
                 termDto.getAddress(),
-                termDto.getCapacity(),
-                termDto.getRegistrationDeadline(),
-                termDto.getStatus());
+                termDto.getExam());
     }
 }

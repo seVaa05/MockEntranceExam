@@ -18,11 +18,9 @@ import lombok.Setter;
 public class Administrator extends User{
     @Column(name = "employee_num",nullable = false,unique = true)
     private Long employeeNum;
-
     public Administrator() {
 
     }
-
     @Override
     public String getClassName() {
         return "administrator";
@@ -33,5 +31,4 @@ public class Administrator extends User{
         super(id, firstName, lastName, email, password, active);
         this.employeeNum = employeeNum;
     }
-
 }

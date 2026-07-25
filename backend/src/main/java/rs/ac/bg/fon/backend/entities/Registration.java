@@ -32,28 +32,19 @@ public class Registration {
     @Column(name = "status", nullable = false, length = 30)
     private RegistrationStatus status;
 
-    @Column(name = "reference_number", nullable = false, length = 100)
-    private String referenceNumber;
-
     @Column(name = "cancellation_date")
     private Instant cancellationDate;
-
-    @Column(name = "payment_deadline", nullable = false)
-    private Instant paymentDeadline;
 
     public Registration() {
     }
 
     public Registration(Long id, Candidate candidate, Instant createdAt, BigDecimal totalCost,
-                        RegistrationStatus status, String referenceNumber,
-                        Instant cancellationDate, Instant paymentDeadline) {
+                        RegistrationStatus status, Instant cancellationDate) {
         this.id = id;
         this.candidate = candidate;
         this.createdAt = createdAt;
         this.totalCost = totalCost;
         this.status = status;
-        this.referenceNumber = referenceNumber;
         this.cancellationDate = cancellationDate;
-        this.paymentDeadline = paymentDeadline;
     }
 }

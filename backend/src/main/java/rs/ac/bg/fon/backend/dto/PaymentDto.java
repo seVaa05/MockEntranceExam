@@ -16,23 +16,19 @@ public class PaymentDto implements Serializable {
     private Long registrationId;
     private Long administratorId;
     private BigDecimal amount;
-    private Instant paymentDate;
+    private Instant deadline;
     private Instant recordedAt;
-    private String transactionReference;
-    private String note;
 
     public PaymentDto() {
     }
 
     public PaymentDto(Long id, Long registrationId, Long administratorId, BigDecimal amount,
-                      Instant paymentDate, Instant recordedAt, String transactionReference, String note) {
+                      Instant deadline, Instant recordedAt) {
         this.id = id;
         this.registrationId = registrationId;
         this.administratorId = administratorId;
         this.amount = amount;
-        this.paymentDate = paymentDate;
+        this.deadline = deadline;
         this.recordedAt = recordedAt;
-        this.transactionReference = transactionReference;
-        this.note = note;
     }
 }

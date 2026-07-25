@@ -14,13 +14,15 @@ public class RegistrationItemDto implements Serializable {
     private Long registrationId;
     private Long termId;
     private BigDecimal price;
+    private Long serialNumber;
 
     public RegistrationItemDto() {
     }
 
-    public RegistrationItemDto(Long registrationId, Long termId, BigDecimal price) {
+    public RegistrationItemDto(Long registrationId, Long termId, BigDecimal price, Long serialNumber) {
         this.registrationId = registrationId;
         this.termId = termId;
         this.price = price;
+        this.serialNumber = serialNumber;
     }
 }

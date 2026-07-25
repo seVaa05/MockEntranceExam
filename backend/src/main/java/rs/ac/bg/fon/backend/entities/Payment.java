@@ -28,30 +28,22 @@ public class Payment {
     @Column(name = "amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
-    @Column(name = "payment_date", nullable = false)
-    private Instant paymentDate;
+    @Column(name = "deadline", nullable = false)
+    private Instant deadline;
 
     @Column(name = "recorded_at", nullable = false)
     private Instant recordedAt;
-
-    @Column(name = "transaction_reference", length = 100)
-    private String transactionReference;
-
-    @Column(name = "note", length = 100)
-    private String note;
 
     public Payment() {
     }
 
     public Payment(Long id, Registration registration, Administrator administrator, BigDecimal amount,
-                   Instant paymentDate, Instant recordedAt, String transactionReference, String note) {
+                   Instant deadline, Instant recordedAt) {
         this.id = id;
         this.registration = registration;
         this.administrator = administrator;
         this.amount = amount;
-        this.paymentDate = paymentDate;
+        this.deadline = deadline;
         this.recordedAt = recordedAt;
-        this.transactionReference = transactionReference;
-        this.note = note;
     }
 }

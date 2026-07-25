@@ -3,7 +3,7 @@ package rs.ac.bg.fon.backend.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import rs.ac.bg.fon.backend.enumeration.TermStatus;
+import rs.ac.bg.fon.backend.enumeration.Exam;
 
 import java.time.Instant;
 
@@ -18,8 +18,8 @@ public class Term {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "exam_id", nullable = false)
-    private Exam exam;
+    @JoinColumn(name = "administrator_id", nullable = false)
+    private Administrator administrator;
 
     @Column(name = "starts_at", nullable = false)
     private Instant startsAt;
@@ -27,27 +27,18 @@ public class Term {
     @Column(name = "address", nullable = false, length = 100)
     private String address;
 
-    @Column(name = "capacity", nullable = false)
-    private Integer capacity;
-
-    @Column(name = "registration_deadline", nullable = false)
-    private Instant registrationDeadline;
-
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 30)
-    private TermStatus status;
+    @Column(name = "exam", nullable = false, length = 20)
+    private Exam exam;
 
     public Term() {
     }
 
-    public Term(Long id, Exam exam, Instant startsAt, String address,
-                Integer capacity, Instant registrationDeadline, TermStatus status) {
+    public Term(Long id, Administrator administrator, Instant startsAt, String address, Exam exam) {
         this.id = id;
-        this.exam = exam;
+        this.administrator = administrator;
         this.startsAt = startsAt;
         this.address = address;
-        this.capacity = capacity;
-        this.registrationDeadline = registrationDeadline;
-        this.status = status;
+        this.exam = exam;
     }
 }
