@@ -21,4 +21,20 @@ public class RegistrationDto implements Serializable {
     private String referenceNumber;
     private Instant cancellationDate;
     private Instant paymentDeadline;
+
+    public RegistrationDto() {
+    }
+
+    public RegistrationDto(Long id, Long candidateId, Instant createdAt, BigDecimal totalCost,
+                           RegistrationStatus status, String referenceNumber,
+                           Instant cancellationDate, Instant paymentDeadline) {
+        this.id = id;
+        this.candidateId = candidateId;
+        this.createdAt = createdAt;
+        this.totalCost = totalCost;
+        this.status = status;
+        this.referenceNumber = referenceNumber;
+        this.cancellationDate = cancellationDate;
+        this.paymentDeadline = paymentDeadline;
+    }
 }

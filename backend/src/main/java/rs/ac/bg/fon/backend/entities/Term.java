@@ -37,5 +37,17 @@ public class Term {
     @Column(name = "status", nullable = false, length = 30)
     private TermStatus status;
 
+    public Term() {
+    }
 
+    public Term(Long id, Exam exam, Instant startsAt, String address,
+                Integer capacity, Instant registrationDeadline, TermStatus status) {
+        this.id = id;
+        this.exam = exam;
+        this.startsAt = startsAt;
+        this.address = address;
+        this.capacity = capacity;
+        this.registrationDeadline = registrationDeadline;
+        this.status = status;
+    }
 }

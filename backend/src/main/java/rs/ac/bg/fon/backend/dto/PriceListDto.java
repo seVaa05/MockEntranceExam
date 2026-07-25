@@ -18,4 +18,16 @@ public class PriceListDto implements Serializable {
     private Instant startDate;
     private Instant endDate;
     private Boolean active;
+
+    public PriceListDto() {
+    }
+
+    public PriceListDto(Long id, Long examId, BigDecimal price, Instant startDate, Instant endDate, Boolean active) {
+        this.id = id;
+        this.examId = examId;
+        this.price = price;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.active = active;
+    }
 }

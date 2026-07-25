@@ -40,5 +40,18 @@ public class Payment {
     @Column(name = "note", length = 100)
     private String note;
 
+    public Payment() {
+    }
 
+    public Payment(Long id, Registration registration, Administrator administrator, BigDecimal amount,
+                   Instant paymentDate, Instant recordedAt, String transactionReference, String note) {
+        this.id = id;
+        this.registration = registration;
+        this.administrator = administrator;
+        this.amount = amount;
+        this.paymentDate = paymentDate;
+        this.recordedAt = recordedAt;
+        this.transactionReference = transactionReference;
+        this.note = note;
+    }
 }

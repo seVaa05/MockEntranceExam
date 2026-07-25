@@ -33,5 +33,15 @@ public class PriceList {
     @Column(name = "active", nullable = false)
     private Boolean active;
 
+    public PriceList() {
+    }
 
+    public PriceList(Long id, Exam exam, BigDecimal price, Instant startDate, Instant endDate, Boolean active) {
+        this.id = id;
+        this.exam = exam;
+        this.price = price;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.active = active;
+    }
 }

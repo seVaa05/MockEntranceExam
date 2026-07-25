@@ -20,5 +20,11 @@ public class RegistrationItemId implements Serializable {
     @Column(name = "term_id", nullable = false)
     private Long termId;
 
+    public RegistrationItemId() {
+    }
 
+    public RegistrationItemId(Long registrationId, Long termId) {
+        this.registrationId = registrationId;
+        this.termId = termId;
+    }
 }

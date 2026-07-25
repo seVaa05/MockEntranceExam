@@ -27,5 +27,13 @@ public class RegistrationItem {
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    public RegistrationItem() {
+    }
 
+    public RegistrationItem(RegistrationItemId id, Registration registration, Term term, BigDecimal price) {
+        this.id = id;
+        this.registration = registration;
+        this.term = term;
+        this.price = price;
+    }
 }

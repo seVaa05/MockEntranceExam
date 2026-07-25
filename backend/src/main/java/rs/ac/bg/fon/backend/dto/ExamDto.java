@@ -13,4 +13,13 @@ public class ExamDto implements Serializable {
     private Long id;
     private String name;
     private String description;
+
+    public ExamDto() {
+    }
+
+    public ExamDto(Long id, String name, String description) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+    }
 }

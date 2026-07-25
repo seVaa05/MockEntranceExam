@@ -19,4 +19,18 @@ public class TermDto implements Serializable {
     private Integer capacity;
     private Instant registrationDeadline;
     private TermStatus status;
+
+    public TermDto() {
+    }
+
+    public TermDto(Long id, Long examId, Instant startsAt, String address,
+                   Integer capacity, Instant registrationDeadline, TermStatus status) {
+        this.id = id;
+        this.examId = examId;
+        this.startsAt = startsAt;
+        this.address = address;
+        this.capacity = capacity;
+        this.registrationDeadline = registrationDeadline;
+        this.status = status;
+    }
 }

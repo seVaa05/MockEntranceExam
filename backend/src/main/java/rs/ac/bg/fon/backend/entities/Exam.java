@@ -20,5 +20,12 @@ public class Exam {
     @Column(name = "description", length = 100)
     private String description;
 
+    public Exam() {
+    }
 
+    public Exam(Long id, String name, String description) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+    }
 }

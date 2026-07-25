@@ -41,5 +41,19 @@ public class Registration {
     @Column(name = "payment_deadline", nullable = false)
     private Instant paymentDeadline;
 
+    public Registration() {
+    }
 
+    public Registration(Long id, Candidate candidate, Instant createdAt, BigDecimal totalCost,
+                        RegistrationStatus status, String referenceNumber,
+                        Instant cancellationDate, Instant paymentDeadline) {
+        this.id = id;
+        this.candidate = candidate;
+        this.createdAt = createdAt;
+        this.totalCost = totalCost;
+        this.status = status;
+        this.referenceNumber = referenceNumber;
+        this.cancellationDate = cancellationDate;
+        this.paymentDeadline = paymentDeadline;
+    }
 }
