@@ -1,7 +1,9 @@
 package rs.ac.bg.fon.backend.security;
 
 
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -16,12 +18,35 @@ public class SecurityConfig {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
+                .httpBasic(httpBasic -> httpBasic.disable())
+                .formLogin(formLogin -> formLogin.disable())
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/candidates").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/terms", "/api/terms/**").hasAnyRole("CANDIDATE", "ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/terms").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/terms/**").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/terms/**").hasRole("ADMINISTRATOR")
+
+                        .requestMatchers(HttpMethod.POST, "/api/registrations").hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.GET, "/api/registrations").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/registrations/**").hasAnyRole("CANDIDATE", "ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/registrations/**").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/registrations/**").hasRole("CANDIDATE")
+
+                        .requestMatchers(HttpMethod.POST, "/api/registration-items").hasRole("CANDIDATE")
+                        .requestMatchers("/api/registration-items", "/api/registration-items/**").hasRole("ADMINISTRATOR")
+
+                        .requestMatchers("/api/payments", "/api/payments/**").hasRole("ADMINISTRATOR")
+                        .requestMatchers("/api/administrators", "/api/administrators/**").hasRole("ADMINISTRATOR")
+                        .requestMatchers("/api/candidates", "/api/candidates/**").hasRole("ADMINISTRATOR")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
