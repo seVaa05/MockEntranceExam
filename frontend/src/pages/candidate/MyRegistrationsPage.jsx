@@ -1,15 +1,84 @@
 import {useEffect, useState} from "react";
-import {getMyRegistrations} from "../../services/registrationService";
+import {cancelRegistration, getMyRegistrations} from "../../services/registrationService";
+import {getRegistrationItems} from "../../services/registrationItemService";
+import {getTerms} from "../../services/termService";
+
+function formatDateTime(value) {
+    return value ? new Date(value).toLocaleString() : "Date not available";
+}
+
+function formatStatus(status) {
+    return status ? status.replaceAll("_", " ") : "UNKNOWN";
+}
+
+function getStatusClass(status) {
+    if (status === "PAID") {
+        return "registration-paid";
+    }
+
+    if (status === "EXPIRED" || status === "CANCELLED") {
+        return "registration-cancelled";
+    }
+
+    if (status === "WAITING_FOR_PAYMENT") {
+        return "registration-waiting";
+    }
+
+    return "";
+}
 
 function MyRegistrationsPage() {
     const [registrations, setRegistrations] = useState([]);
+    const [termsById, setTermsById] = useState({});
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(true);
+    const [registrationToCancel, setRegistrationToCancel] = useState(null);
+    const [isCancelling, setIsCancelling] = useState(false);
+
+    function canCancelRegistration(registration) {
+        return registration.active !== false
+            && registration.status !== "PAID"
+            && registration.status !== "EXPIRED";
+    }
+
+    async function confirmCancelRegistration() {
+        if (!registrationToCancel) {
+            return;
+        }
+
+        setIsCancelling(true);
+        setError("");
+
+        try {
+            await cancelRegistration(registrationToCancel.id);
+            setRegistrations((currentRegistrations) => currentRegistrations.map((registration) => (
+                registration.id === registrationToCancel.id
+                    ? {...registration, active: false, status: "CANCELLED"}
+                    : registration
+            )));
+            setRegistrationToCancel(null);
+        } catch (requestError) {
+            setError(requestError.response?.data?.message || "Registration could not be cancelled.");
+        } finally {
+            setIsCancelling(false);
+        }
+    }
 
     useEffect(() => {
         async function loadRegistrations() {
             try {
-                setRegistrations(await getMyRegistrations());
+                const [loadedRegistrations, loadedTerms] = await Promise.all([
+                    getMyRegistrations(),
+                    getTerms(),
+                ]);
+                const loadedTermsById = Object.fromEntries(loadedTerms.map((term) => [term.id, term]));
+                const registrationsWithItems = await Promise.all(loadedRegistrations.map(async (registration) => ({
+                    ...registration,
+                    items: await getRegistrationItems(registration.id),
+                })));
+
+                setTermsById(loadedTermsById);
+                setRegistrations(registrationsWithItems);
             } catch {
                 setError("Registrations could not be loaded.");
             } finally {
@@ -26,15 +95,81 @@ function MyRegistrationsPage() {
             {isLoading && <p>Loading registrations...</p>}
             {error && <p className="panel-error">{error}</p>}
             {!isLoading && !error && registrations.length === 0 && <p>You do not have registrations yet.</p>}
-            <div className="list-stack">
+            <div className="list-stack registrations-list">
                 {registrations.map((registration) => (
-                    <article className="list-item" key={registration.id}>
-                        <strong>Registration #{registration.id}</strong>
-                        <span>Status: {registration.status}</span>
-                        <span>Total cost: {registration.totalCost}</span>
+                    <article
+                        className={`list-item registration-card ${getStatusClass(registration.status)} ${registration.active === false ? "inactive-registration" : ""}`}
+                        key={registration.id}
+                    >
+                        <div className="registration-card-header">
+                            <div>
+                                <strong>Registration #{registration.id}</strong>
+                                <span>Status: {formatStatus(registration.status)}</span>
+                                <span>Total cost: {registration.totalCost}</span>
+                            </div>
+
+                            {canCancelRegistration(registration) && (
+                                <button
+                                    type="button"
+                                    className="cancel-registration-button"
+                                    onClick={() => setRegistrationToCancel(registration)}
+                                >
+                                    Cancel Registration
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="readonly-items">
+                            <strong>Items</strong>
+                            {registration.items.length === 0 && <span>No items found for this registration.</span>}
+                            {registration.items.map((item, index) => {
+                                const term = termsById[item.termId];
+
+                                return (
+                                <div className="readonly-item" key={`${item.registrationId}-${item.termId}`}>
+                                    <strong>{index + 1}</strong>
+                                    <span>{term?.exam || "Exam not available"}</span>
+                                    <span>Price: {item.price}</span>
+                                    <span>{formatDateTime(term?.startsAt)}</span>
+                                    <span>{term?.address || "Location not available"}</span>
+                                </div>
+                                );
+                            })}
+                        </div>
                     </article>
                 ))}
             </div>
+
+            {registrationToCancel && (
+                <div className="modal-backdrop" role="presentation">
+                    <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+                        <h3 id="cancel-title">Cancel registration?</h3>
+                        <p>
+                            Registration #{registrationToCancel.id} will be cancelled and marked as inactive.
+                            You will still be able to view it as read-only.
+                        </p>
+
+                        <div className="modal-actions">
+                            <button
+                                type="button"
+                                className="ghost-button"
+                                onClick={() => setRegistrationToCancel(null)}
+                                disabled={isCancelling}
+                            >
+                                Keep Registration
+                            </button>
+                            <button
+                                type="button"
+                                className="danger-button"
+                                onClick={confirmCancelRegistration}
+                                disabled={isCancelling}
+                            >
+                                {isCancelling ? "Cancelling..." : "Yes, Cancel"}
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            )}
         </section>
     );
 }

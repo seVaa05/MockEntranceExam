@@ -14,6 +14,7 @@ export function AuthProvider({children}) {
         const loggedUser = await loginRequest(credentials);
 
         localStorage.setItem("accessToken", loggedUser.token);
+        localStorage.setItem("token", loggedUser.token);
         localStorage.setItem("user", JSON.stringify(loggedUser));
         setUser(loggedUser);
 

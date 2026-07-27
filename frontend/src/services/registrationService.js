@@ -14,3 +14,7 @@ export async function createRegistration(registrationData) {
     const response = await apiClient.post("/registrations", registrationData);
     return response.data;
 }
+
+export async function cancelRegistration(registrationId) {
+    await apiClient.delete(`/registrations/${registrationId}`);
+}
