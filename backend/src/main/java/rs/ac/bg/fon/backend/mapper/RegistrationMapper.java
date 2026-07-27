@@ -12,7 +12,8 @@ public class RegistrationMapper {
                 registration.getCreatedAt(),
                 registration.getTotalCost(),
                 registration.getStatus(),
-                registration.getCancellationDate());
+                registration.getCancellationDate(),
+                registration.isActive());
     }
 
     public static Registration mapToRegistration(RegistrationDto registrationDto, Candidate candidate){
@@ -22,6 +23,7 @@ public class RegistrationMapper {
                 registrationDto.getCreatedAt(),
                 registrationDto.getTotalCost(),
                 registrationDto.getStatus(),
-                registrationDto.getCancellationDate());
+                registrationDto.getCancellationDate(),
+                Boolean.TRUE.equals(registrationDto.getActive()));
     }
 }

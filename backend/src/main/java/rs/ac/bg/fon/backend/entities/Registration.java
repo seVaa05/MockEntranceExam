@@ -35,16 +35,20 @@ public class Registration {
     @Column(name = "cancellation_date")
     private Instant cancellationDate;
 
+    @Column(name = "active", nullable = false)
+    private boolean active;
+
     public Registration() {
     }
 
     public Registration(Long id, Candidate candidate, Instant createdAt, BigDecimal totalCost,
-                        RegistrationStatus status, Instant cancellationDate) {
+                        RegistrationStatus status, Instant cancellationDate, boolean active) {
         this.id = id;
         this.candidate = candidate;
         this.createdAt = createdAt;
         this.totalCost = totalCost;
         this.status = status;
         this.cancellationDate = cancellationDate;
+        this.active = active;
     }
 }

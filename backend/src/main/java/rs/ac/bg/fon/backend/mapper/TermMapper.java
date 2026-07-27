@@ -11,7 +11,8 @@ public class TermMapper {
                 term.getAdministrator().getId(),
                 term.getStartsAt(),
                 term.getAddress(),
-                term.getExam());
+                term.getExam(),
+                term.getPrice());
     }
 
     public static Term mapToTerm(TermDto termDto, Administrator administrator){
@@ -20,6 +21,7 @@ public class TermMapper {
                 administrator,
                 termDto.getStartsAt(),
                 termDto.getAddress(),
-                termDto.getExam());
+                termDto.getExam(),
+                termDto.getPrice());
     }
 }

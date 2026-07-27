@@ -1,6 +1,9 @@
 package rs.ac.bg.fon.backend.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.RegistrationItemDto;
@@ -37,6 +40,7 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
     @Transactional
     public RegistrationItemDto createRegistrationItem(RegistrationItemDto registrationItemDto) {
         Registration registration = getRegistration(registrationItemDto.getRegistrationId());
+        ensureCandidateCanAccess(registration);
         Term term = getTerm(registrationItemDto.getTermId());
         RegistrationItem savedRegistrationItem = registrationItemRepository.save(
                 RegistrationItemMapper.mapToRegistrationItem(registrationItemDto, registration, term));
@@ -46,10 +50,27 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
     @Override
     @Transactional(readOnly = true)
     public RegistrationItemDto getRegistrationItemById(Long registrationId, Long termId) {
+        Registration registration = getRegistration(registrationId);
+        ensureCandidateCanAccess(registration);
+        ensureActiveOrCurrentCandidate(registration);
+
         return registrationItemRepository.findById(newId(registrationId, termId))
                 .map(RegistrationItemMapper::mapToRegistrationItemDto)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Registration item not found with registrationId: " + registrationId + " and termId: " + termId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RegistrationItemDto> getRegistrationItemsByRegistrationId(Long registrationId) {
+        Registration registration = getRegistration(registrationId);
+        ensureCandidateCanAccess(registration);
+        ensureActiveOrCurrentCandidate(registration);
+
+        return registrationItemRepository.findByRegistrationId(registrationId)
+                .stream()
+                .map(RegistrationItemMapper::mapToRegistrationItemDto)
+                .toList();
     }
 
     @Override
@@ -102,6 +123,36 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
     private Term getTerm(Long termId) {
         return termRepository.findById(termId)
                 .orElseThrow(() -> new EntityNotFoundException("Term not found with id: " + termId));
+    }
+
+    private void ensureCandidateCanAccess(Registration registration) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new AccessDeniedException("Access denied.");
+        }
+
+        boolean currentUserIsCandidate = authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
+
+        if (currentUserIsCandidate && !registration.getCandidate().getEmail().equals(authentication.getName())) {
+            throw new AccessDeniedException("Candidates can access only their own registration items.");
+        }
+    }
+
+    private void ensureActiveOrCurrentCandidate(Registration registration) {
+        if (registration.isActive()) {
+            return;
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean currentUserIsCandidate = authentication != null && authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
+
+        if (!currentUserIsCandidate || !registration.getCandidate().getEmail().equals(authentication.getName())) {
+            throw new AccessDeniedException("Inactive registration items are not accessible.");
+        }
     }
 
     private RegistrationItemId newId(Long registrationId, Long termId) {

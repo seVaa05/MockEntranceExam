@@ -9,11 +9,13 @@ import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.RegistrationDto;
 import rs.ac.bg.fon.backend.entities.Candidate;
 import rs.ac.bg.fon.backend.entities.Registration;
+import rs.ac.bg.fon.backend.enumeration.RegistrationStatus;
 import rs.ac.bg.fon.backend.mapper.RegistrationMapper;
 import rs.ac.bg.fon.backend.repository.CandidateRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
 import rs.ac.bg.fon.backend.services.RegistrationService;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -32,31 +34,38 @@ public class RegistrationServiceImpl implements RegistrationService {
     public RegistrationDto createRegistration(RegistrationDto registrationDto) {
         Candidate candidate = getCandidate(registrationDto.getCandidateId());
         ensureCandidateCanAccess(candidate);
+        if (registrationDto.getActive() == null) {
+            registrationDto.setActive(true);
+        }
         Registration savedRegistration = registrationRepository.save(
                 RegistrationMapper.mapToRegistration(registrationDto, candidate));
         return RegistrationMapper.mapToRegistrationDto(savedRegistration);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public RegistrationDto getRegistrationById(Long registrationId) {
+        deactivateExpiredRegistrations();
         Registration registration = getRegistration(registrationId);
         ensureCandidateCanAccess(registration.getCandidate());
+        ensureActiveOrCurrentCandidate(registration);
         return RegistrationMapper.mapToRegistrationDto(registration);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public List<RegistrationDto> getAllRegistrations() {
-        return registrationRepository.findAll()
+        deactivateExpiredRegistrations();
+        return registrationRepository.findByActiveTrue()
                 .stream()
                 .map(RegistrationMapper::mapToRegistrationDto)
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public List<RegistrationDto> getCurrentCandidateRegistrations() {
+        deactivateExpiredRegistrations();
         return registrationRepository.findByCandidateEmail(getCurrentUserEmail())
                 .stream()
                 .map(RegistrationMapper::mapToRegistrationDto)
@@ -66,11 +75,12 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     @Transactional
     public RegistrationDto updateRegistration(Long registrationId, RegistrationDto updatedRegistration) {
-        if (!registrationRepository.existsById(registrationId)) {
-            throw new EntityNotFoundException("Registration not found with id: " + registrationId);
-        }
+        Registration existingRegistration = getRegistration(registrationId);
 
         updatedRegistration.setId(registrationId);
+        if (updatedRegistration.getActive() == null) {
+            updatedRegistration.setActive(existingRegistration.isActive());
+        }
         Candidate candidate = getCandidate(updatedRegistration.getCandidateId());
         Registration savedRegistration = registrationRepository.save(
                 RegistrationMapper.mapToRegistration(updatedRegistration, candidate));
@@ -82,7 +92,14 @@ public class RegistrationServiceImpl implements RegistrationService {
     public void deleteRegistration(Long registrationId) {
         Registration registration = getRegistration(registrationId);
         ensureCandidateCanAccess(registration.getCandidate());
-        registrationRepository.deleteById(registrationId);
+
+        if (registration.getStatus() == RegistrationStatus.PAID || registration.getStatus() == RegistrationStatus.EXPIRED) {
+            throw new AccessDeniedException("Paid or expired registrations cannot be cancelled.");
+        }
+
+        registration.setActive(false);
+        registration.setStatus(RegistrationStatus.CANCELLED);
+        registrationRepository.save(registration);
     }
 
     private Candidate getCandidate(Long candidateId) {
@@ -116,5 +133,35 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new AccessDeniedException("Access denied.");
         }
         return authentication.getName();
+    }
+
+    private void deactivateExpiredRegistrations() {
+        List<Registration> expiredRegistrations =
+                registrationRepository.findByActiveTrueAndCancellationDateBeforeAndStatusNot(
+                        Instant.now(),
+                        RegistrationStatus.PAID
+                );
+
+        expiredRegistrations.forEach(registration -> {
+            registration.setActive(false);
+            registration.setStatus(RegistrationStatus.EXPIRED);
+        });
+
+        registrationRepository.saveAll(expiredRegistrations);
+    }
+
+    private void ensureActiveOrCurrentCandidate(Registration registration) {
+        if (registration.isActive()) {
+            return;
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean currentUserIsCandidate = authentication != null && authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
+
+        if (!currentUserIsCandidate || !registration.getCandidate().getEmail().equals(authentication.getName())) {
+            throw new AccessDeniedException("Inactive registrations are not accessible.");
+        }
     }
 }

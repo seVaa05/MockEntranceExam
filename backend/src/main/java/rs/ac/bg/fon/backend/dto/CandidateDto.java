@@ -18,8 +18,8 @@ public class CandidateDto extends UserDto implements Serializable {
     }
 
     public CandidateDto(Long id, String firstName, String lastName, String email,
-                        String password, boolean active, String jmbg, String phone, String address) {
-        super(id, firstName, lastName, email, password, active);
+                        String password, String jmbg, String phone, String address) {
+        super(id, firstName, lastName, email, password);
         this.jmbg = jmbg;
         this.phone = phone;
         this.address = address;

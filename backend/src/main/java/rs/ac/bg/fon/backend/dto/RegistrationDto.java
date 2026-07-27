@@ -19,17 +19,19 @@ public class RegistrationDto implements Serializable {
     private BigDecimal totalCost;
     private RegistrationStatus status;
     private Instant cancellationDate;
+    private Boolean active;
 
     public RegistrationDto() {
     }
 
     public RegistrationDto(Long id, Long candidateId, Instant createdAt, BigDecimal totalCost,
-                           RegistrationStatus status, Instant cancellationDate) {
+                           RegistrationStatus status, Instant cancellationDate, Boolean active) {
         this.id = id;
         this.candidateId = candidateId;
         this.createdAt = createdAt;
         this.totalCost = totalCost;
         this.status = status;
         this.cancellationDate = cancellationDate;
+        this.active = active;
     }
 }

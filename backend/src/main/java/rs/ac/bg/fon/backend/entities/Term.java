@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import rs.ac.bg.fon.backend.enumeration.Exam;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Getter
@@ -31,14 +32,18 @@ public class Term {
     @Column(name = "exam", nullable = false, length = 20)
     private Exam exam;
 
+    @Column(name = "price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
+
     public Term() {
     }
 
-    public Term(Long id, Administrator administrator, Instant startsAt, String address, Exam exam) {
+    public Term(Long id, Administrator administrator, Instant startsAt, String address, Exam exam, BigDecimal price) {
         this.id = id;
         this.administrator = administrator;
         this.startsAt = startsAt;
         this.address = address;
         this.exam = exam;
+        this.price = price;
     }
 }

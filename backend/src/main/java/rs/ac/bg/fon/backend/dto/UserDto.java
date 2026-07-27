@@ -17,7 +17,6 @@ public abstract class UserDto implements Serializable {
     private String lastName;
     private String email;
     private String password;
-    private boolean active;
 
     public UserDto() {
     }

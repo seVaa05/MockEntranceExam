@@ -34,7 +34,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(loginRequestDto.getEmail())
                 .orElseThrow(UserNotFoundException::new);
 
-        if (!user.isActive() || !Objects.equals(user.getPassword(), loginRequestDto.getPassword())) {
+        if (!Objects.equals(user.getPassword(), loginRequestDto.getPassword())) {
             throw new InvalidLoginException();
         }
 

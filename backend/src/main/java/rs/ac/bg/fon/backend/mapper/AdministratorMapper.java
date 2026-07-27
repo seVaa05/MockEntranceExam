@@ -11,7 +11,6 @@ public class AdministratorMapper {
             administrator.getLastName(),
             administrator.getEmail(),
             administrator.getPassword(),
-            administrator.isActive(),
             administrator.getEmployeeNum());
     }
 
@@ -22,7 +21,6 @@ public class AdministratorMapper {
             administratorDto.getLastName(),
             administratorDto.getEmail(),
             administratorDto.getPassword(),
-            administratorDto.isActive(),
             administratorDto.getEmployeeNum());
     }
 }

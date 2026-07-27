@@ -44,6 +44,11 @@ public class RegistrationItemController {
         return ResponseEntity.ok(registrationItemService.getRegistrationItemById(registrationId, termId));
     }
 
+    @GetMapping("/registration/{registrationId}")
+    public ResponseEntity<List<RegistrationItemDto>> getRegistrationItemsByRegistrationId(@PathVariable Long registrationId) {
+        return ResponseEntity.ok(registrationItemService.getRegistrationItemsByRegistrationId(registrationId));
+    }
+
     @GetMapping
     public ResponseEntity<List<RegistrationItemDto>> getAllRegistrationItems() {
         return ResponseEntity.ok(registrationItemService.getAllRegistrationItems());

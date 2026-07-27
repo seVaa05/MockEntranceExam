@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/registrations/**").hasRole("CANDIDATE")
 
                         .requestMatchers(HttpMethod.POST, "/api/registration-items").hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.GET, "/api/registration-items/registration/**").hasAnyRole("CANDIDATE", "ADMINISTRATOR")
                         .requestMatchers("/api/registration-items", "/api/registration-items/**").hasRole("ADMINISTRATOR")
 
                         .requestMatchers("/api/payments", "/api/payments/**").hasRole("ADMINISTRATOR")

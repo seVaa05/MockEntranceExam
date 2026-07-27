@@ -18,8 +18,8 @@ public class AdministratorDto extends UserDto implements Serializable {
     }
 
     public AdministratorDto(Long id, String firstName, String lastName, String email,
-                            String password, boolean active, Long employeeNum) {
-        super(id, firstName, lastName, email, password, active);
+                            String password, Long employeeNum) {
+        super(id, firstName, lastName, email, password);
         this.employeeNum = employeeNum;
     }
 

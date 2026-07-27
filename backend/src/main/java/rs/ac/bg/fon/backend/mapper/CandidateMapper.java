@@ -11,7 +11,6 @@ public class CandidateMapper {
             candidate.getLastName(),
             candidate.getEmail(),
             candidate.getPassword(),
-            candidate.isActive(),
             candidate.getJmbg(),
             candidate.getPhone(),
             candidate.getAddress());
@@ -24,7 +23,6 @@ public class CandidateMapper {
             candidateDto.getLastName(),
             candidateDto.getEmail(),
             candidateDto.getPassword(),
-            candidateDto.isActive(),
             candidateDto.getJmbg(),
             candidateDto.getPhone(),
             candidateDto.getAddress());
