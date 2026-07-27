@@ -12,7 +12,7 @@ function AdministratorLayout() {
     }
 
     return (
-        <main className="dashboard-page">
+        <main className="dashboard-page admin-page">
             <header className="dashboard-header admin-header">
                 <div>
                     <p className="dashboard-kicker">Administrator Portal</p>
@@ -24,7 +24,6 @@ function AdministratorLayout() {
             <nav className="dashboard-nav admin-nav">
                 <NavLink to="/admin" end>Dashboard</NavLink>
                 <NavLink to="/admin/terms">Terms</NavLink>
-                <NavLink to="/admin/prices">Prices</NavLink>
                 <NavLink to="/admin/registrations">Registrations</NavLink>
                 <NavLink to="/admin/payments">Payments</NavLink>
             </nav>

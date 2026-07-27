@@ -10,7 +10,6 @@ import CreateRegistrationPage from "../pages/candidate/CreateRegistrationPage.js
 import MyRegistrationsPage from "../pages/candidate/MyRegistrationsPage.jsx";
 import AdministratorDashboard from "../pages/administrator/AdministratorDashboard.jsx";
 import ManageTermsPage from "../pages/administrator/ManageTermsPage.jsx";
-import ManagePricesPage from "../pages/administrator/ManagePricesPage.jsx";
 import RegistrationsPage from "../pages/administrator/RegistrationsPage.jsx";
 import PaymentsPage from "../pages/administrator/PaymentsPage.jsx";
 
@@ -45,7 +44,6 @@ function AppRoutes() {
             >
                 <Route index element={<AdministratorDashboard />} />
                 <Route path="terms" element={<ManageTermsPage />} />
-                <Route path="prices" element={<ManagePricesPage />} />
                 <Route path="registrations" element={<RegistrationsPage />} />
                 <Route path="payments" element={<PaymentsPage />} />
             </Route>

@@ -76,6 +76,33 @@
     background: #047857;
 }
 
+.admin-page .dashboard-nav a.active,
+.admin-page .card-action,
+.admin-page .content-panel button:not(.ghost-button):not(.danger-button):not(.cancel-registration-button):not(.remove-item-button) {
+    background: #047857;
+    color: #ffffff;
+}
+
+.admin-page .card-action:hover,
+.admin-page .content-panel button:not(.ghost-button):not(.danger-button):not(.cancel-registration-button):not(.remove-item-button):hover {
+    background: #ffffff;
+    color: #047857;
+    box-shadow: inset 0 0 0 2px #047857;
+}
+
+.admin-page .ghost-button,
+.admin-page .secondary-button {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.admin-page .ghost-button:hover,
+.admin-page .secondary-button:hover {
+    background: #047857;
+    color: #d1fae5;
+    box-shadow: inset 0 0 0 2px #047857;
+}
+
 .dashboard-card {
     display: grid;
     align-content: start;
@@ -152,6 +179,18 @@
     margin: 0 0 14px;
 }
 
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.section-header h2 {
+    margin: 0;
+}
+
 .content-panel button {
     padding: 11px 14px;
     border: 0;
@@ -189,6 +228,28 @@
     background: #2563eb;
     color: #ffffff;
     box-shadow: none;
+}
+
+.admin-page .content-panel button:not(.ghost-button):not(.danger-button):not(.cancel-registration-button):not(.remove-item-button) {
+    background: #047857;
+    color: #ffffff;
+}
+
+.admin-page .content-panel button:not(.ghost-button):not(.danger-button):not(.cancel-registration-button):not(.remove-item-button):hover {
+    background: #ffffff;
+    color: #047857;
+    box-shadow: inset 0 0 0 2px #047857;
+}
+
+.admin-page .content-panel .ghost-button {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.admin-page .content-panel .ghost-button:hover {
+    background: #047857;
+    color: #d1fae5;
+    box-shadow: inset 0 0 0 2px #047857;
 }
 
 .registration-form {
@@ -315,6 +376,22 @@
 
 .list-item span {
     color: #52606d;
+}
+
+.term-list-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+}
+
+.term-list-item > div:first-child {
+    display: grid;
+    gap: 4px;
+}
+
+.term-actions {
+    display: flex;
+    gap: 10px;
 }
 
 .registrations-list .list-item {
@@ -503,6 +580,17 @@
     }
 
     .registration-card-header {
+        flex-direction: column;
+    }
+
+    .section-header,
+    .term-list-item {
+        align-items: stretch;
+        grid-template-columns: 1fr;
+        flex-direction: column;
+    }
+
+    .term-actions {
         flex-direction: column;
     }
 }
