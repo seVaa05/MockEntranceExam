@@ -1,13 +1,23 @@
 import {useState} from "react";
-import './Login.css'
+import {Link, Navigate, useLocation, useNavigate} from "react-router-dom";
+import {useAuth} from "../../context/useAuth.js";
+import {getHomePathForRole} from "../../utils/roleUtils.js";
+import './LoginPage.css'
 
-function Login({onLogin}){
+function LoginPage(){
+    const {user, login} = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
     const [email,setEmail] = useState('')
     const [password,setPassword] = useState('')
     const [emailError, setEmailError] = useState('')
     const [passwordError, setPasswordError] = useState('')
     const [loginError, setLoginError] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
+
+    if (user) {
+        return <Navigate to={getHomePathForRole(user.role)} replace />;
+    }
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -30,29 +40,12 @@ function Login({onLogin}){
 
         try {
             setIsSubmitting(true)
+            const loggedUser = await login({email, password});
+            const redirectTo = location.state?.from?.pathname || getHomePathForRole(loggedUser.role);
 
-            const response = await fetch("http://localhost:8080/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({email, password})
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => null)
-                setLoginError(errorData?.message || "Invalid email or password.")
-                return;
-            }
-
-            const data = await response.json();
-
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("user", JSON.stringify(data));
-
-            onLogin(data)
-        } catch {
-            setLoginError("Login service is not available. Please try again later.")
+            navigate(redirectTo, {replace: true});
+        } catch (error) {
+            setLoginError(error.response?.data?.message || "Login service is not available. Please try again later.")
         } finally {
             setIsSubmitting(false)
         }
@@ -92,11 +85,11 @@ function Login({onLogin}){
                 </button>
 
                 <p className="registration-text">
-                    Don&apos;t have an account? <a href="/register">Register</a>
+                    Don&apos;t have an account? <Link to="/register">Register</Link>
                 </p>
             </form>
         </main>
     );
 }
 
-export default Login;
+export default LoginPage;

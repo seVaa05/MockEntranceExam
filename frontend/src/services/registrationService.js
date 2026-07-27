@@ -1,0 +1,16 @@
+import apiClient from "../api/apiClient";
+
+export async function getMyRegistrations() {
+    const response = await apiClient.get("/registrations/my");
+    return response.data;
+}
+
+export async function getRegistrations() {
+    const response = await apiClient.get("/registrations");
+    return response.data;
+}
+
+export async function createRegistration(registrationData) {
+    const response = await apiClient.post("/registrations", registrationData);
+    return response.data;
+}
