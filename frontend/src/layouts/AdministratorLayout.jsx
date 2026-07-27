@@ -22,7 +22,7 @@ function AdministratorLayout() {
             </header>
 
             <nav className="dashboard-nav admin-nav">
-                <NavLink to="/admin">Dashboard</NavLink>
+                <NavLink to="/admin" end>Dashboard</NavLink>
                 <NavLink to="/admin/terms">Terms</NavLink>
                 <NavLink to="/admin/prices">Prices</NavLink>
                 <NavLink to="/admin/registrations">Registrations</NavLink>

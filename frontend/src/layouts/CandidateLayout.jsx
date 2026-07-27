@@ -22,10 +22,10 @@ function CandidateLayout() {
             </header>
 
             <nav className="dashboard-nav">
-                <NavLink to="/candidate">Dashboard</NavLink>
+                <NavLink to="/candidate" end>Dashboard</NavLink>
                 <NavLink to="/candidate/terms">Terms</NavLink>
                 <NavLink to="/candidate/registrations/new">New Registration</NavLink>
-                <NavLink to="/candidate/registrations">My Registrations</NavLink>
+                <NavLink to="/candidate/registrations" end>My Registrations</NavLink>
             </nav>
 
             <Outlet />
