@@ -7,6 +7,7 @@ import rs.ac.bg.fon.backend.entities.Candidate;
 import rs.ac.bg.fon.backend.mapper.CandidateMapper;
 import rs.ac.bg.fon.backend.repository.CandidateRepository;
 
+
 @Service
 public class CandidateServiceImpl extends UserServiceImpl<Candidate,CandidateDto>{
     public CandidateServiceImpl(CandidateRepository candidateRepository, EntityManager entityManager) {

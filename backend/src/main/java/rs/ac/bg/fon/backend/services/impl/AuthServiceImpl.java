@@ -6,6 +6,7 @@ import rs.ac.bg.fon.backend.dto.LoginRequestDto;
 import rs.ac.bg.fon.backend.dto.LoginResponseDto;
 import rs.ac.bg.fon.backend.entities.User;
 import rs.ac.bg.fon.backend.exception.InvalidLoginException;
+import rs.ac.bg.fon.backend.exception.UserNotFoundException;
 import rs.ac.bg.fon.backend.repository.UserRepository;
 import rs.ac.bg.fon.backend.security.JwtService;
 import rs.ac.bg.fon.backend.services.AuthService;
@@ -31,7 +32,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         User user = userRepository.findByEmail(loginRequestDto.getEmail())
-                .orElseThrow(InvalidLoginException::new);
+                .orElseThrow(UserNotFoundException::new);
 
         if (!user.isActive() || !Objects.equals(user.getPassword(), loginRequestDto.getPassword())) {
             throw new InvalidLoginException();

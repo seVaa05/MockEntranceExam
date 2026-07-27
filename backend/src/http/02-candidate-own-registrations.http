@@ -1,0 +1,125 @@
+@baseUrl = http://localhost:8080
+@candidateEmail = candidate.auth.test@example.com
+@candidatePassword = candidate123
+@otherCandidateEmail = other.candidate.auth.test@example.com
+@otherCandidatePassword = other123
+
+### Login as candidate
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{candidateEmail}}",
+  "password": "{{candidatePassword}}"
+}
+
+> {%
+    client.test("Candidate login returns 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.token, "Expected JWT token in response body");
+    });
+    client.global.set("candidate_token", response.body.token);
+    client.global.set("candidate_id", response.body.id);
+%}
+
+### Candidate can create own registration
+POST {{baseUrl}}/api/registrations
+Content-Type: application/json
+Authorization: Bearer {{candidate_token}}
+
+{
+  "candidateId": {{candidate_id}},
+  "createdAt": "2026-08-01T09:00:00Z",
+  "totalCost": 3500.00,
+  "status": "WAITING_FOR_PAYMENT",
+  "cancellationDate": null
+}
+
+> {%
+    client.test("Candidate can create own registration", function () {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.body.id, "Expected created registration id");
+    });
+    client.global.set("own_registration_id", response.body.id);
+%}
+
+### Login as another candidate
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{otherCandidateEmail}}",
+  "password": "{{otherCandidatePassword}}"
+}
+
+> {%
+    client.test("Other candidate login returns 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.token, "Expected JWT token in response body");
+    });
+    client.global.set("other_candidate_token", response.body.token);
+    client.global.set("other_candidate_id", response.body.id);
+%}
+
+### Other candidate creates their registration
+POST {{baseUrl}}/api/registrations
+Content-Type: application/json
+Authorization: Bearer {{other_candidate_token}}
+
+{
+  "candidateId": {{other_candidate_id}},
+  "createdAt": "2026-08-01T09:15:00Z",
+  "totalCost": 3500.00,
+  "status": "WAITING_FOR_PAYMENT",
+  "cancellationDate": null
+}
+
+> {%
+    client.test("Other candidate can create own registration", function () {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.body.id, "Expected created registration id");
+    });
+    client.global.set("other_registration_id", response.body.id);
+%}
+
+### Candidate can list own registrations
+GET {{baseUrl}}/api/registrations/my
+Authorization: Bearer {{candidate_token}}
+
+> {%
+    client.test("Candidate can access own registrations list", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(Array.isArray(response.body), "Expected response body to be an array");
+    });
+%}
+
+### Candidate can access own registration by id
+GET {{baseUrl}}/api/registrations/{{own_registration_id}}
+Authorization: Bearer {{candidate_token}}
+
+> {%
+    client.test("Candidate can access own registration by id", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.id === Number(client.global.get("own_registration_id")), "Expected own registration");
+    });
+%}
+
+### Candidate cannot access another candidate registration by id
+GET {{baseUrl}}/api/registrations/{{other_registration_id}}
+Authorization: Bearer {{candidate_token}}
+
+> {%
+    client.test("Candidate cannot access another candidate registration", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### Candidate cannot delete another candidate registration
+DELETE {{baseUrl}}/api/registrations/{{other_registration_id}}
+Authorization: Bearer {{candidate_token}}
+
+> {%
+    client.test("Candidate cannot delete another candidate registration", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}

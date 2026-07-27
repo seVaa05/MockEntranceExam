@@ -20,4 +20,14 @@ public class GlobalExceptionHandler {
                 "message", exception.getMessage()
         ));
     }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.NOT_FOUND.value(),
+                "error", HttpStatus.NOT_FOUND.getReasonPhrase(),
+                "message", exception.getMessage()
+        ));
+    }
 }

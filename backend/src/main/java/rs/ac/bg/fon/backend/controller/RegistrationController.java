@@ -43,6 +43,11 @@ public class RegistrationController {
         return ResponseEntity.ok(registrationService.getAllRegistrations());
     }
 
+    @GetMapping("/my")
+    public ResponseEntity<List<RegistrationDto>> getCurrentCandidateRegistrations() {
+        return ResponseEntity.ok(registrationService.getCurrentCandidateRegistrations());
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<RegistrationDto> updateRegistration(@PathVariable Long id, @RequestBody RegistrationDto registrationDto) {
         return ResponseEntity.ok(registrationService.updateRegistration(id, registrationDto));

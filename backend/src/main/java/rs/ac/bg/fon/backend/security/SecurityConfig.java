@@ -9,6 +9,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 @Configuration
 public class SecurityConfig {
 
@@ -24,6 +26,12 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .formLogin(formLogin -> formLogin.disable())
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                response.sendError(HttpServletResponse.SC_FORBIDDEN))
+                )
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -37,6 +45,7 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.POST, "/api/registrations").hasRole("CANDIDATE")
                         .requestMatchers(HttpMethod.GET, "/api/registrations").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/registrations/my").hasRole("CANDIDATE")
                         .requestMatchers(HttpMethod.GET, "/api/registrations/**").hasAnyRole("CANDIDATE", "ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/registrations/**").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/registrations/**").hasRole("CANDIDATE")

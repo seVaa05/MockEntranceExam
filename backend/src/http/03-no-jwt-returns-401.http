@@ -1,0 +1,10 @@
+@baseUrl = http://localhost:8080
+
+### Request without JWT returns 401
+GET {{baseUrl}}/api/terms
+
+> {%
+    client.test("Request without JWT returns 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}
