@@ -38,6 +38,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/candidates").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/terms/candidate-counts").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/terms/candidates.pdf").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/terms", "/api/terms/**").hasAnyRole("CANDIDATE", "ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/terms").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/terms/**").hasRole("ADMINISTRATOR")

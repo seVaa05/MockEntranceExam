@@ -3,6 +3,7 @@ package rs.ac.bg.fon.backend.services.impl;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import rs.ac.bg.fon.backend.dto.TermCandidateCountDto;
 import rs.ac.bg.fon.backend.dto.TermDto;
 import rs.ac.bg.fon.backend.entities.Administrator;
 import rs.ac.bg.fon.backend.entities.Term;
@@ -47,6 +48,12 @@ public class TermServiceImpl implements TermService {
                 .stream()
                 .map(TermMapper::mapToTermDto)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TermCandidateCountDto> getCandidateCountsByTerm() {
+        return termRepository.countActiveCandidatesByTerm();
     }
 
     @Override

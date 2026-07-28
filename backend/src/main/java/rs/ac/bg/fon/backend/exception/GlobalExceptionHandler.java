@@ -30,4 +30,46 @@ public class GlobalExceptionHandler {
                 "message", exception.getMessage()
         ));
     }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<Map<String, Object>> handleUserAlreadyExists(UserAlreadyExistsException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.CONFLICT.value(),
+                "error", HttpStatus.CONFLICT.getReasonPhrase(),
+                "message", exception.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(InvalidJmbgException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidJmbg(InvalidJmbgException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.BAD_REQUEST.value(),
+                "error", HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "message", exception.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(CandidateAlreadyRegisteredForTermException.class)
+    public ResponseEntity<Map<String, Object>> handleCandidateAlreadyRegisteredForTerm(
+            CandidateAlreadyRegisteredForTermException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.CONFLICT.value(),
+                "error", HttpStatus.CONFLICT.getReasonPhrase(),
+                "message", exception.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(PaymentSlipDeliveryException.class)
+    public ResponseEntity<Map<String, Object>> handlePaymentSlipDelivery(PaymentSlipDeliveryException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.BAD_GATEWAY.value(),
+                "error", HttpStatus.BAD_GATEWAY.getReasonPhrase(),
+                "message", exception.getMessage()
+        ));
+    }
 }

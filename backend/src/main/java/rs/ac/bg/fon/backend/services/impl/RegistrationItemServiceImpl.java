@@ -11,6 +11,7 @@ import rs.ac.bg.fon.backend.entities.Registration;
 import rs.ac.bg.fon.backend.entities.RegistrationItem;
 import rs.ac.bg.fon.backend.entities.RegistrationItemId;
 import rs.ac.bg.fon.backend.entities.Term;
+import rs.ac.bg.fon.backend.exception.CandidateAlreadyRegisteredForTermException;
 import rs.ac.bg.fon.backend.mapper.RegistrationItemMapper;
 import rs.ac.bg.fon.backend.repository.RegistrationItemRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
@@ -42,6 +43,7 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
         Registration registration = getRegistration(registrationItemDto.getRegistrationId());
         ensureCandidateCanAccess(registration);
         Term term = getTerm(registrationItemDto.getTermId());
+        ensureCandidateIsNotRegisteredForTerm(registration, term);
         RegistrationItem savedRegistrationItem = registrationItemRepository.save(
                 RegistrationItemMapper.mapToRegistrationItem(registrationItemDto, registration, term));
         return RegistrationItemMapper.mapToRegistrationItemDto(savedRegistrationItem);
@@ -123,6 +125,15 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
     private Term getTerm(Long termId) {
         return termRepository.findById(termId)
                 .orElseThrow(() -> new EntityNotFoundException("Term not found with id: " + termId));
+    }
+
+    private void ensureCandidateIsNotRegisteredForTerm(Registration registration, Term term) {
+        Long candidateId = registration.getCandidate().getId();
+        Long termId = term.getId();
+
+        if (registrationItemRepository.existsActiveRegistrationItemByCandidateIdAndTermId(candidateId, termId)) {
+            throw new CandidateAlreadyRegisteredForTermException(candidateId, termId);
+        }
     }
 
     private void ensureCandidateCanAccess(Registration registration) {
