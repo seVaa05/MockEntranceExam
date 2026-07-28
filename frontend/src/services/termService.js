@@ -5,6 +5,18 @@ export async function getTerms() {
     return response.data;
 }
 
+export async function getTermCandidateCounts() {
+    const response = await apiClient.get("/terms/candidate-counts");
+    return response.data;
+}
+
+export async function downloadTermCandidatesPdf() {
+    const response = await apiClient.get("/terms/candidates.pdf", {
+        responseType: "blob",
+    });
+    return response.data;
+}
+
 export async function createTerm(termData) {
     const response = await apiClient.post("/terms", termData);
     return response.data;

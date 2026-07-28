@@ -1,15 +1,9 @@
-import {NavLink, Outlet, useNavigate} from "react-router-dom";
+import {NavLink, Outlet} from "react-router-dom";
 import {useAuth} from "../context/useAuth";
 import "../pages/Dashboard.css";
 
 function AdministratorLayout() {
-    const {user, logout} = useAuth();
-    const navigate = useNavigate();
-
-    function handleLogout() {
-        logout();
-        navigate("/login", {replace: true});
-    }
+    const {user} = useAuth();
 
     return (
         <main className="dashboard-page admin-page">
@@ -18,7 +12,6 @@ function AdministratorLayout() {
                     <p className="dashboard-kicker">Administrator Portal</p>
                     <h1>Welcome, {user.firstName}</h1>
                 </div>
-                <button type="button" className="secondary-button" onClick={handleLogout}>Logout</button>
             </header>
 
             <nav className="dashboard-nav admin-nav">
@@ -26,6 +19,8 @@ function AdministratorLayout() {
                 <NavLink to="/admin/terms">Terms</NavLink>
                 <NavLink to="/admin/registrations">Registrations</NavLink>
                 <NavLink to="/admin/payments">Payments</NavLink>
+                <NavLink to="/admin/statistics">Statistics</NavLink>
+                <NavLink to="/admin/administrators/new">New Administrator</NavLink>
             </nav>
 
             <Outlet />

@@ -1,20 +1,170 @@
-
-
+import {useState} from "react";
 import {Link} from "react-router-dom";
+import {registerCandidate} from "../../services/authService";
 import './LoginPage.css'
 
+const emptyForm = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    jmbg: "",
+    phone: "",
+    address: "",
+};
+
 function RegisterPage(){
+    const [formData, setFormData] = useState(emptyForm);
+    const [fieldErrors, setFieldErrors] = useState({});
+    const [registerError, setRegisterError] = useState("");
+    const [message, setMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    function updateField(field, value) {
+        setFormData((currentFormData) => ({...currentFormData, [field]: value}));
+        setFieldErrors((currentErrors) => ({...currentErrors, [field]: ""}));
+    }
+
+    function validateForm() {
+        const nextErrors = {};
+
+        Object.entries(formData).forEach(([field, value]) => {
+            if (!value.trim()) {
+                nextErrors[field] = "This field is required.";
+            }
+        });
+
+        if (formData.email.trim() && !formData.email.includes("@")) {
+            nextErrors.email = "Please enter a valid email address.";
+        }
+
+        setFieldErrors(nextErrors);
+        return Object.keys(nextErrors).length === 0;
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+        setRegisterError("");
+        setMessage("");
+
+        if (!validateForm()) {
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            await registerCandidate({
+                firstName: formData.firstName.trim(),
+                lastName: formData.lastName.trim(),
+                email: formData.email.trim(),
+                password: formData.password,
+                jmbg: formData.jmbg.trim(),
+                phone: formData.phone.trim(),
+                address: formData.address.trim(),
+            });
+
+            setFormData(emptyForm);
+            setMessage("Registration was successful. You can now log in.");
+        } catch (requestError) {
+            setRegisterError(requestError.response?.data?.message || "Registration could not be completed.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
     return (
         <main className="login-page">
-            <section className="login-form">
+            <form className="login-form register-form" onSubmit={handleSubmit} noValidate>
                 <h1>Register for the Entrance Exam</h1>
-                <p className="welcome-text">
-                    Candidate registration form will be connected to POST /api/candidates.
-                </p>
+
+                <div className="form-row">
+                    <label>
+                        First name
+                        <input
+                            value={formData.firstName}
+                            onChange={(event) => updateField("firstName", event.target.value)}
+                            placeholder="Enter first name"
+                        />
+                        {fieldErrors.firstName && <span className="field-error">{fieldErrors.firstName}</span>}
+                    </label>
+
+                    <label>
+                        Last name
+                        <input
+                            value={formData.lastName}
+                            onChange={(event) => updateField("lastName", event.target.value)}
+                            placeholder="Enter last name"
+                        />
+                        {fieldErrors.lastName && <span className="field-error">{fieldErrors.lastName}</span>}
+                    </label>
+                </div>
+
+                <label>
+                    Email address
+                    <input
+                        type="email"
+                        value={formData.email}
+                        onChange={(event) => updateField("email", event.target.value)}
+                        placeholder="email@email.com"
+                    />
+                    {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
+                </label>
+
+                <label>
+                    Password
+                    <input
+                        type="password"
+                        value={formData.password}
+                        onChange={(event) => updateField("password", event.target.value)}
+                        placeholder="Enter password"
+                    />
+                    {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
+                </label>
+
+                <label>
+                    JMBG
+                    <input
+                        inputMode="numeric"
+                        maxLength={13}
+                        value={formData.jmbg}
+                        onChange={(event) => updateField("jmbg", event.target.value)}
+                        placeholder="Enter 13-digit JMBG"
+                    />
+                    {fieldErrors.jmbg && <span className="field-error">{fieldErrors.jmbg}</span>}
+                </label>
+
+                <label>
+                    Phone
+                    <input
+                        value={formData.phone}
+                        onChange={(event) => updateField("phone", event.target.value)}
+                        placeholder="Enter phone number"
+                    />
+                    {fieldErrors.phone && <span className="field-error">{fieldErrors.phone}</span>}
+                </label>
+
+                <label>
+                    Address
+                    <input
+                        value={formData.address}
+                        onChange={(event) => updateField("address", event.target.value)}
+                        placeholder="Enter address"
+                    />
+                    {fieldErrors.address && <span className="field-error">{fieldErrors.address}</span>}
+                </label>
+
+                {message && <p className="form-success">{message}</p>}
+                {registerError && <p className="form-error">{registerError}</p>}
+
+                <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Registering..." : "Register"}
+                </button>
+
                 <p className="registration-text">
                     Already have an account? <Link to="/login">Login</Link>
                 </p>
-            </section>
+            </form>
         </main>
     );
 }

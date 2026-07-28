@@ -20,6 +20,12 @@ function AdministratorDashboard() {
                 <p>Record payments and monitor application payment deadlines.</p>
                 <Link className="card-action" to="/admin/payments">Manage Payments</Link>
             </article>
+
+            <article className="dashboard-card">
+                <h2>New Administrator</h2>
+                <p>Create another administrator account with access to system management tools.</p>
+                <Link className="card-action" to="/admin/administrators/new">Register Administrator</Link>
+            </article>
         </section>
     )
 }

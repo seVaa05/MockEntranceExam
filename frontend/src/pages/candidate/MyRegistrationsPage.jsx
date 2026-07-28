@@ -1,30 +1,17 @@
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
+import ListControls from "../../components/ListControls";
 import {cancelRegistration, getMyRegistrations} from "../../services/registrationService";
 import {getRegistrationItems} from "../../services/registrationItemService";
 import {getTerms} from "../../services/termService";
+import {formatEnumLabel, getRegistrationStatusClass} from "../../utils/displayFormatters";
+import {useSortedPagination} from "../../utils/useSortedPagination";
 
 function formatDateTime(value) {
     return value ? new Date(value).toLocaleString() : "Date not available";
 }
 
 function formatStatus(status) {
-    return status ? status.replaceAll("_", " ") : "UNKNOWN";
-}
-
-function getStatusClass(status) {
-    if (status === "PAID") {
-        return "registration-paid";
-    }
-
-    if (status === "EXPIRED" || status === "CANCELLED") {
-        return "registration-cancelled";
-    }
-
-    if (status === "WAITING_FOR_PAYMENT") {
-        return "registration-waiting";
-    }
-
-    return "";
+    return formatEnumLabel(status);
 }
 
 function MyRegistrationsPage() {
@@ -34,6 +21,13 @@ function MyRegistrationsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [registrationToCancel, setRegistrationToCancel] = useState(null);
     const [isCancelling, setIsCancelling] = useState(false);
+    const registrationSortOptions = useMemo(() => [
+        {value: "id", label: "Registration ID", getValue: (registration) => registration.id},
+        {value: "status", label: "Status", getValue: (registration) => formatStatus(registration.status)},
+        {value: "totalCost", label: "Total cost", getValue: (registration) => Number(registration.totalCost)},
+        {value: "itemCount", label: "Item count", getValue: (registration) => registration.items?.length || 0},
+    ], []);
+    const registrationPagination = useSortedPagination(registrations, registrationSortOptions, "id", "desc");
 
     function canCancelRegistration(registration) {
         return registration.active !== false
@@ -95,10 +89,28 @@ function MyRegistrationsPage() {
             {isLoading && <p>Loading registrations...</p>}
             {error && <p className="panel-error">{error}</p>}
             {!isLoading && !error && registrations.length === 0 && <p>You do not have registrations yet.</p>}
+            {!isLoading && !error && registrations.length > 0 && (
+                <ListControls
+                    sortOptions={registrationSortOptions}
+                    sortKey={registrationPagination.sortKey}
+                    sortDirection={registrationPagination.sortDirection}
+                    pageSize={registrationPagination.pageSize}
+                    currentPage={registrationPagination.currentPage}
+                    pageCount={registrationPagination.pageCount}
+                    totalItems={registrationPagination.totalItems}
+                    firstItemIndex={registrationPagination.firstItemIndex}
+                    lastItemIndex={registrationPagination.lastItemIndex}
+                    onSortKeyChange={registrationPagination.setSortKey}
+                    onSortDirectionChange={registrationPagination.setSortDirection}
+                    onPageSizeChange={registrationPagination.setPageSize}
+                    onPreviousPage={registrationPagination.previousPage}
+                    onNextPage={registrationPagination.nextPage}
+                />
+            )}
             <div className="list-stack registrations-list">
-                {registrations.map((registration) => (
+                {registrationPagination.paginatedItems.map((registration) => (
                     <article
-                        className={`list-item registration-card ${getStatusClass(registration.status)} ${registration.active === false ? "inactive-registration" : ""}`}
+                        className={`list-item registration-card ${getRegistrationStatusClass(registration.status)} ${registration.active === false ? "inactive-registration" : ""}`}
                         key={registration.id}
                     >
                         <div className="registration-card-header">
@@ -128,7 +140,7 @@ function MyRegistrationsPage() {
                                 return (
                                 <div className="readonly-item" key={`${item.registrationId}-${item.termId}`}>
                                     <strong>{index + 1}</strong>
-                                    <span>{term?.exam || "Exam not available"}</span>
+                                    <span>{formatEnumLabel(term?.exam, "Exam not available")}</span>
                                     <span>Price: {item.price}</span>
                                     <span>{formatDateTime(term?.startsAt)}</span>
                                     <span>{term?.address || "Location not available"}</span>

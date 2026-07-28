@@ -12,6 +12,8 @@ import AdministratorDashboard from "../pages/administrator/AdministratorDashboar
 import ManageTermsPage from "../pages/administrator/ManageTermsPage.jsx";
 import RegistrationsPage from "../pages/administrator/RegistrationsPage.jsx";
 import PaymentsPage from "../pages/administrator/PaymentsPage.jsx";
+import TermStatisticsPage from "../pages/administrator/TermStatisticsPage.jsx";
+import CreateAdministratorPage from "../pages/administrator/CreateAdministratorPage.jsx";
 
 function AppRoutes() {
     return (
@@ -46,6 +48,8 @@ function AppRoutes() {
                 <Route path="terms" element={<ManageTermsPage />} />
                 <Route path="registrations" element={<RegistrationsPage />} />
                 <Route path="payments" element={<PaymentsPage />} />
+                <Route path="statistics" element={<TermStatisticsPage />} />
+                <Route path="administrators/new" element={<CreateAdministratorPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/login" replace />} />

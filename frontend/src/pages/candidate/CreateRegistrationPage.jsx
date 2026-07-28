@@ -1,8 +1,14 @@
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useAuth} from "../../context/useAuth";
-import {createRegistration} from "../../services/registrationService";
-import {createRegistrationItem} from "../../services/registrationItemService";
+import {createRegistration, getMyRegistrations} from "../../services/registrationService";
+import {createRegistrationItem, getRegistrationItems} from "../../services/registrationItemService";
 import {getTerms} from "../../services/termService";
+import {formatEnumLabel} from "../../utils/displayFormatters";
+import {sortItems} from "../../utils/useSortedPagination";
+
+const termSortOptions = [
+    {value: "startsAt", label: "Date", getValue: (term) => new Date(term.startsAt).getTime()},
+];
 
 function addOneMonth(date) {
     const nextMonth = new Date(date);
@@ -10,20 +16,49 @@ function addOneMonth(date) {
     return nextMonth;
 }
 
+function hasDuplicateSelectedTerm(items) {
+    const selectedTermIds = items.map((item) => item.termId).filter(Boolean);
+    return new Set(selectedTermIds).size !== selectedTermIds.length;
+}
+
+function getDuplicateRegistrationErrorMessage(requestError) {
+    const responseMessage = requestError.response?.data?.message || "";
+
+    if (requestError.response?.status === 409 || responseMessage.includes("already registered for term")) {
+        return "You are already registered for one of the selected exam terms.";
+    }
+
+    return responseMessage || "Registration could not be created.";
+}
+
 function CreateRegistrationPage() {
     const {user} = useAuth();
     const [terms, setTerms] = useState([]);
+    const [registeredTermIds, setRegisteredTermIds] = useState(new Set());
     const [items, setItems] = useState([{termId: "", price: ""}]);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [isLoadingTerms, setIsLoadingTerms] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [registrationPreview, setRegistrationPreview] = useState(null);
+    const sortedTerms = useMemo(() => (
+        sortItems(terms, termSortOptions, "startsAt", "asc")
+    ), [terms]);
 
     useEffect(() => {
         async function loadTerms() {
             try {
-                setTerms(await getTerms());
+                const [loadedTerms, loadedRegistrations] = await Promise.all([
+                    getTerms(),
+                    getMyRegistrations(),
+                ]);
+                const activeRegistrations = loadedRegistrations.filter((registration) => registration.active !== false);
+                const activeRegistrationItems = await Promise.all(
+                    activeRegistrations.map((registration) => getRegistrationItems(registration.id))
+                );
+
+                setTerms(loadedTerms);
+                setRegisteredTermIds(new Set(activeRegistrationItems.flat().map((item) => String(item.termId))));
             } catch {
                 setError("Available terms could not be loaded.");
             } finally {
@@ -41,7 +76,7 @@ function CreateRegistrationPage() {
     }
 
     function getTermPrice(selectedTermId) {
-        const selectedTerm = terms.find((term) => String(term.id) === String(selectedTermId));
+        const selectedTerm = sortedTerms.find((term) => String(term.id) === String(selectedTermId));
         return selectedTerm?.price ?? "";
     }
 
@@ -74,7 +109,7 @@ function CreateRegistrationPage() {
         const previewItems = items.map((item, index) => ({
             ...item,
             serialNumber: index + 1,
-            term: terms.find((term) => String(term.id) === String(item.termId)),
+            term: sortedTerms.find((term) => String(term.id) === String(item.termId)),
         }));
 
         return {
@@ -97,6 +132,16 @@ function CreateRegistrationPage() {
 
         if (items.some((item) => !item.price || Number(item.price) < 0)) {
             setError("Please enter a valid price for every item.");
+            return;
+        }
+
+        if (hasDuplicateSelectedTerm(items)) {
+            setError("You cannot select the same exam term more than once.");
+            return;
+        }
+
+        if (items.some((item) => registeredTermIds.has(String(item.termId)))) {
+            setError("You are already registered for one of the selected exam terms.");
             return;
         }
 
@@ -129,9 +174,14 @@ function CreateRegistrationPage() {
 
             setMessage("Registration was created successfully.");
             setItems([{termId: "", price: ""}]);
+            setRegisteredTermIds((currentTermIds) => {
+                const nextTermIds = new Set(currentTermIds);
+                registrationPreview.items.forEach((item) => nextTermIds.add(String(item.termId)));
+                return nextTermIds;
+            });
             setRegistrationPreview(null);
         } catch (requestError) {
-            setError(requestError.response?.data?.message || "Registration could not be created.");
+            setError(getDuplicateRegistrationErrorMessage(requestError));
         } finally {
             setIsSubmitting(false);
         }
@@ -167,9 +217,9 @@ function CreateRegistrationPage() {
                                     disabled={isLoadingTerms}
                                 >
                                     <option value="">{isLoadingTerms ? "Loading terms..." : "Select term"}</option>
-                                    {terms.map((term) => (
+                                    {sortedTerms.map((term) => (
                                         <option key={term.id} value={term.id}>
-                                            {term.exam} - {new Date(term.startsAt).toLocaleString()} - {term.address}
+                                            {formatEnumLabel(term.exam, "Exam not available")} - {new Date(term.startsAt).toLocaleString()} - {term.address}
                                         </option>
                                     ))}
                                 </select>
@@ -211,7 +261,7 @@ function CreateRegistrationPage() {
                         <p>Please review your registration before confirming.</p>
 
                         <div className="preview-summary">
-                            <span>Status: WAITING FOR PAYMENT</span>
+                            <span>Status: {formatEnumLabel("WAITING_FOR_PAYMENT")}</span>
                             <span>Total cost: {registrationPreview.totalCost}</span>
                             <span>Payment deadline: {registrationPreview.cancellationDate.toLocaleString()}</span>
                         </div>
@@ -221,7 +271,7 @@ function CreateRegistrationPage() {
                             {registrationPreview.items.map((item) => (
                                 <div className="readonly-item" key={`${item.serialNumber}-${item.termId}`}>
                                     <strong>{item.serialNumber}</strong>
-                                    <span>{item.term?.exam || "Exam not available"}</span>
+                                    <span>{formatEnumLabel(item.term?.exam, "Exam not available")}</span>
                                     <span>Price: {item.price}</span>
                                     <span>{item.term?.startsAt ? new Date(item.term.startsAt).toLocaleString() : "Date not available"}</span>
                                     <span>{item.term?.address || "Location not available"}</span>

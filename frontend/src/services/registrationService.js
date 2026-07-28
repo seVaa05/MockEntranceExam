@@ -15,6 +15,11 @@ export async function createRegistration(registrationData) {
     return response.data;
 }
 
+export async function updateRegistration(registrationId, registrationData) {
+    const response = await apiClient.put(`/registrations/${registrationId}`, registrationData);
+    return response.data;
+}
+
 export async function cancelRegistration(registrationId) {
     await apiClient.delete(`/registrations/${registrationId}`);
 }
