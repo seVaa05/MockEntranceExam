@@ -63,19 +63,7 @@ function TermStatisticsPage() {
             {!isLoading && !error && termStatistics.length > 0 && (
                 <ListControls
                     sortOptions={statisticSortOptions}
-                    sortKey={statisticPagination.sortKey}
-                    sortDirection={statisticPagination.sortDirection}
-                    pageSize={statisticPagination.pageSize}
-                    currentPage={statisticPagination.currentPage}
-                    pageCount={statisticPagination.pageCount}
-                    totalItems={statisticPagination.totalItems}
-                    firstItemIndex={statisticPagination.firstItemIndex}
-                    lastItemIndex={statisticPagination.lastItemIndex}
-                    onSortKeyChange={statisticPagination.setSortKey}
-                    onSortDirectionChange={statisticPagination.setSortDirection}
-                    onPageSizeChange={statisticPagination.setPageSize}
-                    onPreviousPage={statisticPagination.previousPage}
-                    onNextPage={statisticPagination.nextPage}
+                    pagination={statisticPagination}
                 />
             )}
 

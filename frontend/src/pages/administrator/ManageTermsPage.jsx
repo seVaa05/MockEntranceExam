@@ -7,6 +7,7 @@ import {getCandidates} from "../../services/candidateService";
 import {useAuth} from "../../context/useAuth.js";
 import {formatEnumLabel} from "../../utils/displayFormatters";
 import {useSortedPagination} from "../../utils/useSortedPagination";
+import {EXAM_OPTIONS} from "../../utils/examOptions";
 
 const emptyForm = {
     startsAt: "",
@@ -222,19 +223,7 @@ function ManageTermsPage() {
             {!isLoading && !error && terms.length > 0 && (
                 <ListControls
                     sortOptions={termSortOptions}
-                    sortKey={termPagination.sortKey}
-                    sortDirection={termPagination.sortDirection}
-                    pageSize={termPagination.pageSize}
-                    currentPage={termPagination.currentPage}
-                    pageCount={termPagination.pageCount}
-                    totalItems={termPagination.totalItems}
-                    firstItemIndex={termPagination.firstItemIndex}
-                    lastItemIndex={termPagination.lastItemIndex}
-                    onSortKeyChange={termPagination.setSortKey}
-                    onSortDirectionChange={termPagination.setSortDirection}
-                    onPageSizeChange={termPagination.setPageSize}
-                    onPreviousPage={termPagination.previousPage}
-                    onNextPage={termPagination.nextPage}
+                    pagination={termPagination}
                 />
             )}
             <div className="list-stack">
@@ -300,8 +289,11 @@ function ManageTermsPage() {
                             <label>
                                 Exam
                                 <select value={termForm.exam} onChange={(event) => updateForm("exam", event.target.value)}>
-                                    <option value="MATH">Math</option>
-                                    <option value="GENERAL_KNOWLEDGE">General knowledge</option>
+                                    {EXAM_OPTIONS.map((examOption) => (
+                                        <option key={examOption.value} value={examOption.value}>
+                                            {examOption.label}
+                                        </option>
+                                    ))}
                                 </select>
                             </label>
 

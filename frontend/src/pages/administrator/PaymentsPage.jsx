@@ -60,19 +60,7 @@ function PaymentsPage() {
             {!isLoading && !error && payments.length > 0 && (
                 <ListControls
                     sortOptions={paymentSortOptions}
-                    sortKey={paymentPagination.sortKey}
-                    sortDirection={paymentPagination.sortDirection}
-                    pageSize={paymentPagination.pageSize}
-                    currentPage={paymentPagination.currentPage}
-                    pageCount={paymentPagination.pageCount}
-                    totalItems={paymentPagination.totalItems}
-                    firstItemIndex={paymentPagination.firstItemIndex}
-                    lastItemIndex={paymentPagination.lastItemIndex}
-                    onSortKeyChange={paymentPagination.setSortKey}
-                    onSortDirectionChange={paymentPagination.setSortDirection}
-                    onPageSizeChange={paymentPagination.setPageSize}
-                    onPreviousPage={paymentPagination.previousPage}
-                    onNextPage={paymentPagination.nextPage}
+                    pagination={paymentPagination}
                 />
             )}
             <div className="list-stack">

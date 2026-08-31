@@ -1,9 +1,7 @@
 import {useEffect, useMemo, useState} from "react";
 import ListControls from "../../components/ListControls";
-import {getRegistrations, updateRegistration} from "../../services/registrationService";
+import {approveRegistration as approveRegistrationRequest, getRegistrations} from "../../services/registrationService";
 import {getCandidates} from "../../services/candidateService";
-import {createPayment} from "../../services/paymentService";
-import {useAuth} from "../../context/useAuth";
 import {formatEnumLabel, getRegistrationStatusClass} from "../../utils/displayFormatters";
 import {useSortedPagination} from "../../utils/useSortedPagination";
 
@@ -15,10 +13,6 @@ function getCandidateFullName(candidate) {
     return [candidate.firstName, candidate.lastName].filter(Boolean).join(" ") || "Name not available";
 }
 
-function hasCancellationDatePassed(registration) {
-    return registration.cancellationDate && new Date(registration.cancellationDate) < new Date();
-}
-
 function canApproveRegistration(registration) {
     return registration.active !== false
         && registration.status !== "PAID"
@@ -26,7 +20,6 @@ function canApproveRegistration(registration) {
 }
 
 function RegistrationsPage() {
-    const {user} = useAuth();
     const [registrations, setRegistrations] = useState([]);
     const [candidatesById, setCandidatesById] = useState({});
     const [error, setError] = useState("");
@@ -67,31 +60,13 @@ function RegistrationsPage() {
         setMessage("");
         setApprovingRegistrationId(registration.id);
 
-        const registrationIsExpired = hasCancellationDatePassed(registration);
-        const nextStatus = registrationIsExpired ? "EXPIRED" : "PAID";
-        const nextRegistration = {
-            ...registration,
-            status: nextStatus,
-            active: !registrationIsExpired,
-        };
-
         try {
-            if (!registrationIsExpired) {
-                await createPayment({
-                    registrationId: registration.id,
-                    administratorId: user.id,
-                    amount: registration.totalCost,
-                    deadline: registration.cancellationDate,
-                    recordedAt: new Date().toISOString(),
-                });
-            }
-
-            const savedRegistration = await updateRegistration(registration.id, nextRegistration);
+            const savedRegistration = await approveRegistrationRequest(registration.id);
 
             setRegistrations((currentRegistrations) => currentRegistrations.map((currentRegistration) => (
                 currentRegistration.id === registration.id ? savedRegistration : currentRegistration
             )));
-            setMessage(registrationIsExpired
+            setMessage(savedRegistration.status === "EXPIRED"
                 ? "Registration has expired because its cancellation date has passed."
                 : "Payment was created and registration was marked as paid."
             );
@@ -112,19 +87,7 @@ function RegistrationsPage() {
             {!isLoading && !error && registrations.length > 0 && (
                 <ListControls
                     sortOptions={registrationSortOptions}
-                    sortKey={registrationPagination.sortKey}
-                    sortDirection={registrationPagination.sortDirection}
-                    pageSize={registrationPagination.pageSize}
-                    currentPage={registrationPagination.currentPage}
-                    pageCount={registrationPagination.pageCount}
-                    totalItems={registrationPagination.totalItems}
-                    firstItemIndex={registrationPagination.firstItemIndex}
-                    lastItemIndex={registrationPagination.lastItemIndex}
-                    onSortKeyChange={registrationPagination.setSortKey}
-                    onSortDirectionChange={registrationPagination.setSortDirection}
-                    onPageSizeChange={registrationPagination.setPageSize}
-                    onPreviousPage={registrationPagination.previousPage}
-                    onNextPage={registrationPagination.nextPage}
+                    pagination={registrationPagination}
                 />
             )}
             <div className="list-stack registrations-list">

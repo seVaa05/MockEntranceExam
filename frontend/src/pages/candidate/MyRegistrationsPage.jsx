@@ -92,19 +92,7 @@ function MyRegistrationsPage() {
             {!isLoading && !error && registrations.length > 0 && (
                 <ListControls
                     sortOptions={registrationSortOptions}
-                    sortKey={registrationPagination.sortKey}
-                    sortDirection={registrationPagination.sortDirection}
-                    pageSize={registrationPagination.pageSize}
-                    currentPage={registrationPagination.currentPage}
-                    pageCount={registrationPagination.pageCount}
-                    totalItems={registrationPagination.totalItems}
-                    firstItemIndex={registrationPagination.firstItemIndex}
-                    lastItemIndex={registrationPagination.lastItemIndex}
-                    onSortKeyChange={registrationPagination.setSortKey}
-                    onSortDirectionChange={registrationPagination.setSortDirection}
-                    onPageSizeChange={registrationPagination.setPageSize}
-                    onPreviousPage={registrationPagination.previousPage}
-                    onNextPage={registrationPagination.nextPage}
+                    pagination={registrationPagination}
                 />
             )}
             <div className="list-stack registrations-list">

@@ -39,19 +39,7 @@ function AvailableTermsPage() {
             {!isLoading && !error && terms.length > 0 && (
                 <ListControls
                     sortOptions={termSortOptions}
-                    sortKey={termPagination.sortKey}
-                    sortDirection={termPagination.sortDirection}
-                    pageSize={termPagination.pageSize}
-                    currentPage={termPagination.currentPage}
-                    pageCount={termPagination.pageCount}
-                    totalItems={termPagination.totalItems}
-                    firstItemIndex={termPagination.firstItemIndex}
-                    lastItemIndex={termPagination.lastItemIndex}
-                    onSortKeyChange={termPagination.setSortKey}
-                    onSortDirectionChange={termPagination.setSortDirection}
-                    onPageSizeChange={termPagination.setPageSize}
-                    onPreviousPage={termPagination.previousPage}
-                    onNextPage={termPagination.nextPage}
+                    pagination={termPagination}
                 />
             )}
             <div className="list-stack">

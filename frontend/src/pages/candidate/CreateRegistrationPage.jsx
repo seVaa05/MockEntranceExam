@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useState} from "react";
 import {useAuth} from "../../context/useAuth";
-import {createRegistration, getMyRegistrations} from "../../services/registrationService";
-import {createRegistrationItem, getRegistrationItems} from "../../services/registrationItemService";
+import {createRegistrationWithItems, getMyRegistrations} from "../../services/registrationService";
+import {getRegistrationItems} from "../../services/registrationItemService";
 import {getTerms} from "../../services/termService";
 import {formatEnumLabel} from "../../utils/displayFormatters";
 import {sortItems} from "../../utils/useSortedPagination";
@@ -157,20 +157,12 @@ function CreateRegistrationPage() {
         setError("");
 
         try {
-            const registration = await createRegistration({
+            await createRegistrationWithItems({
                 candidateId: user.id,
-                createdAt: registrationPreview.createdAt.toISOString(),
-                totalCost: registrationPreview.totalCost,
-                status: "WAITING_FOR_PAYMENT",
-                cancellationDate: registrationPreview.cancellationDate.toISOString(),
+                items: registrationPreview.items.map((item) => ({
+                    termId: Number(item.termId),
+                })),
             });
-
-            await Promise.all(registrationPreview.items.map((item) => createRegistrationItem({
-                registrationId: registration.id,
-                termId: Number(item.termId),
-                price: Number(item.price),
-                serialNumber: item.serialNumber,
-            })));
 
             setMessage("Registration was created successfully.");
             setItems([{termId: "", price: ""}]);

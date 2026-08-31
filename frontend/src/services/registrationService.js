@@ -15,6 +15,16 @@ export async function createRegistration(registrationData) {
     return response.data;
 }
 
+export async function createRegistrationWithItems(registrationData) {
+    const response = await apiClient.post("/registrations/with-items", registrationData);
+    return response.data;
+}
+
+export async function approveRegistration(registrationId) {
+    const response = await apiClient.post(`/registrations/${registrationId}/approve`);
+    return response.data;
+}
+
 export async function updateRegistration(registrationId, registrationData) {
     const response = await apiClient.put(`/registrations/${registrationId}`, registrationData);
     return response.data;
