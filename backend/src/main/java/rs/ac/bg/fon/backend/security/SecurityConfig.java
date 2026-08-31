@@ -58,6 +58,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/registration-items/registration/**").hasAnyRole("CANDIDATE", "ADMINISTRATOR")
                         .requestMatchers("/api/registration-items", "/api/registration-items/**").hasRole("ADMINISTRATOR")
 
+                        .requestMatchers(HttpMethod.POST, "/api/payments/paypal/create-order").hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.POST, "/api/payments/paypal/*/capture").hasRole("CANDIDATE")
                         .requestMatchers("/api/payments", "/api/payments/**").hasRole("ADMINISTRATOR")
                         .requestMatchers("/api/administrators", "/api/administrators/**").hasRole("ADMINISTRATOR")
                         .requestMatchers("/api/candidates", "/api/candidates/**").hasRole("ADMINISTRATOR")

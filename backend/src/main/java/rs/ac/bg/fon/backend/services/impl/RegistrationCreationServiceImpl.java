@@ -20,6 +20,7 @@ import rs.ac.bg.fon.backend.repository.RegistrationItemRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
 import rs.ac.bg.fon.backend.repository.TermRepository;
 import rs.ac.bg.fon.backend.services.CurrentUserProvider;
+import rs.ac.bg.fon.backend.services.MailService;
 import rs.ac.bg.fon.backend.services.RegistrationCreationService;
 
 import java.math.BigDecimal;
@@ -38,19 +39,22 @@ public class RegistrationCreationServiceImpl implements RegistrationCreationServ
     private final RegistrationItemRepository registrationItemRepository;
     private final TermRepository termRepository;
     private final CurrentUserProvider currentUserProvider;
+    private final MailService mailService;
 
     public RegistrationCreationServiceImpl(
             RegistrationRepository registrationRepository,
             CandidateRepository candidateRepository,
             RegistrationItemRepository registrationItemRepository,
             TermRepository termRepository,
-            CurrentUserProvider currentUserProvider
+            CurrentUserProvider currentUserProvider,
+            MailService mailService
     ) {
         this.registrationRepository = registrationRepository;
         this.candidateRepository = candidateRepository;
         this.registrationItemRepository = registrationItemRepository;
         this.termRepository = termRepository;
         this.currentUserProvider = currentUserProvider;
+        this.mailService = mailService;
     }
 
     @Override
@@ -98,6 +102,7 @@ public class RegistrationCreationServiceImpl implements RegistrationCreationServ
             registrationItems.add(RegistrationItemMapper.mapToRegistrationItem(itemDto, savedRegistration, term));
         }
         registrationItemRepository.saveAll(registrationItems);
+        mailService.createRegistrationVerificationMail(savedRegistration);
 
         return RegistrationMapper.mapToRegistrationDto(savedRegistration);
     }

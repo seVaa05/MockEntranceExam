@@ -11,7 +11,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import rs.ac.bg.fon.backend.dto.PaymentDto;
+import rs.ac.bg.fon.backend.dto.PayPalCaptureOrderResponseDto;
+import rs.ac.bg.fon.backend.dto.PayPalCreateOrderRequestDto;
+import rs.ac.bg.fon.backend.dto.PayPalCreateOrderResponseDto;
 import rs.ac.bg.fon.backend.services.PaymentService;
+import rs.ac.bg.fon.backend.services.PayPalPaymentService;
 
 import java.net.URI;
 import java.util.List;
@@ -22,9 +26,23 @@ import java.util.List;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final PayPalPaymentService payPalPaymentService;
 
-    public PaymentController(PaymentService paymentService) {
+    public PaymentController(PaymentService paymentService, PayPalPaymentService payPalPaymentService) {
         this.paymentService = paymentService;
+        this.payPalPaymentService = payPalPaymentService;
+    }
+
+    @PostMapping("/paypal/create-order")
+    public ResponseEntity<PayPalCreateOrderResponseDto> createPayPalOrder(
+            @RequestBody PayPalCreateOrderRequestDto requestDto
+    ) {
+        return ResponseEntity.ok(payPalPaymentService.createOrder(requestDto));
+    }
+
+    @PostMapping("/paypal/{orderId}/capture")
+    public ResponseEntity<PayPalCaptureOrderResponseDto> capturePayPalOrder(@PathVariable String orderId) {
+        return ResponseEntity.ok(payPalPaymentService.captureOrder(orderId));
     }
 
     @PostMapping

@@ -12,6 +12,7 @@ import rs.ac.bg.fon.backend.mapper.RegistrationMapper;
 import rs.ac.bg.fon.backend.repository.CandidateRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
 import rs.ac.bg.fon.backend.services.CurrentUserProvider;
+import rs.ac.bg.fon.backend.services.MailService;
 import rs.ac.bg.fon.backend.services.RegistrationExpirationService;
 import rs.ac.bg.fon.backend.services.RegistrationService;
 
@@ -24,17 +25,20 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final CandidateRepository candidateRepository;
     private final RegistrationExpirationService registrationExpirationService;
     private final CurrentUserProvider currentUserProvider;
+    private final MailService mailService;
 
     public RegistrationServiceImpl(
             RegistrationRepository registrationRepository,
             CandidateRepository candidateRepository,
             RegistrationExpirationService registrationExpirationService,
-            CurrentUserProvider currentUserProvider
+            CurrentUserProvider currentUserProvider,
+            MailService mailService
     ) {
         this.registrationRepository = registrationRepository;
         this.candidateRepository = candidateRepository;
         this.registrationExpirationService = registrationExpirationService;
         this.currentUserProvider = currentUserProvider;
+        this.mailService = mailService;
     }
 
     @Override
@@ -47,6 +51,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
         Registration savedRegistration = registrationRepository.save(
                 RegistrationMapper.mapToRegistration(registrationDto, candidate));
+        mailService.createRegistrationVerificationMail(savedRegistration);
         return RegistrationMapper.mapToRegistrationDto(savedRegistration);
     }
 
