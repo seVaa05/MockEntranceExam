@@ -1,5 +1,6 @@
 import {NavLink, Outlet} from "react-router-dom";
 import {useAuth} from "../context/useAuth";
+import {administratorNavItems} from "../utils/portalNavigation";
 import "../pages/Dashboard.css";
 
 function AdministratorLayout() {
@@ -15,12 +16,11 @@ function AdministratorLayout() {
             </header>
 
             <nav className="dashboard-nav admin-nav">
-                <NavLink to="/admin" end>Dashboard</NavLink>
-                <NavLink to="/admin/terms">Terms</NavLink>
-                <NavLink to="/admin/registrations">Registrations</NavLink>
-                <NavLink to="/admin/payments">Payments</NavLink>
-                <NavLink to="/admin/statistics">Statistics</NavLink>
-                <NavLink to="/admin/administrators/new">New Administrator</NavLink>
+                {administratorNavItems.map((item) => (
+                    <NavLink key={item.to} to={item.to} end={item.end}>
+                        {item.label}
+                    </NavLink>
+                ))}
             </nav>
 
             <Outlet />

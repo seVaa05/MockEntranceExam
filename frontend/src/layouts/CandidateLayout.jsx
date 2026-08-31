@@ -1,5 +1,6 @@
 import {NavLink, Outlet} from "react-router-dom";
 import {useAuth} from "../context/useAuth";
+import {candidateNavItems} from "../utils/portalNavigation";
 import "../pages/Dashboard.css";
 
 function CandidateLayout() {
@@ -15,10 +16,11 @@ function CandidateLayout() {
             </header>
 
             <nav className="dashboard-nav">
-                <NavLink to="/candidate" end>Dashboard</NavLink>
-                <NavLink to="/candidate/terms">Terms</NavLink>
-                <NavLink to="/candidate/registrations/new">New Registration</NavLink>
-                <NavLink to="/candidate/registrations" end>My Registrations</NavLink>
+                {candidateNavItems.map((item) => (
+                    <NavLink key={item.to} to={item.to} end={item.end}>
+                        {item.label}
+                    </NavLink>
+                ))}
             </nav>
 
             <Outlet />

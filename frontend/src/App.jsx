@@ -2,14 +2,18 @@ import {useEffect, useState} from "react";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import {useAuth} from "./context/useAuth.js";
 import {Link, useNavigate} from "react-router-dom";
-import {getHomePathForRole} from "./utils/roleUtils.js";
+import {getHomePathForRole, normalizeRole} from "./utils/roleUtils.js";
+import LogoutConfirmationDialog from "./components/LogoutConfirmationDialog.jsx";
+import PortalMobileNavigation from "./components/PortalMobileNavigation.jsx";
 import './App.css'
 
 function App(){
   const {user, logout} = useAuth();
   const navigate = useNavigate();
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const roleClass = user?.role ? `app-shell-${user.role.toLowerCase()}` : "";
+  const normalizedRole = user ? normalizeRole(user.role) : "";
   const homePath = user ? getHomePathForRole(user.role) : "/login";
 
   useEffect(() => {
@@ -27,6 +31,7 @@ function App(){
 
   function handleLogout() {
     logout();
+    setIsLogoutDialogOpen(false);
     navigate("/login", {replace: true});
   }
 
@@ -41,8 +46,16 @@ function App(){
           <Link className="app-brand" to={homePath} aria-label="Go to dashboard">
             <img src="/njt-logo.png" alt="" />
           </Link>
+          {(normalizedRole === "candidate" || normalizedRole === "administrator") && (
+            <PortalMobileNavigation role={normalizedRole} />
+          )}
           {user && (
-            <button type="button" className="app-logout-button" onClick={handleLogout} aria-label="Logout">
+            <button
+              type="button"
+              className="app-logout-button"
+              onClick={() => setIsLogoutDialogOpen(true)}
+              aria-label="Logout"
+            >
               <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
                 <path d="M12 2.25a1.25 1.25 0 0 1 1.25 1.25v8a1.25 1.25 0 1 1-2.5 0v-8A1.25 1.25 0 0 1 12 2.25Z" />
                 <path d="M7.58 5.44a1.25 1.25 0 0 1-.16 1.76 7.25 7.25 0 1 0 9.16 0 1.25 1.25 0 1 1 1.6-1.92 9.75 9.75 0 1 1-12.36 0 1.25 1.25 0 0 1 1.76.16Z" />
@@ -86,6 +99,12 @@ function App(){
           <path d="M12 5.5a1 1 0 0 1 .7.29l6 6a1 1 0 1 1-1.4 1.42L13 8.91V18a1 1 0 1 1-2 0V8.91l-4.3 4.3a1 1 0 0 1-1.4-1.42l6-6a1 1 0 0 1 .7-.29Z" />
         </svg>
       </button>
+
+      <LogoutConfirmationDialog
+        isOpen={isLogoutDialogOpen}
+        onCancel={() => setIsLogoutDialogOpen(false)}
+        onConfirm={handleLogout}
+      />
     </div>
   );
 }

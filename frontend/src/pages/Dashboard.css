@@ -94,6 +94,101 @@
     color: var(--dashboard-accent-dark);
 }
 
+.portal-mobile-nav {
+    display: none;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.portal-menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--dashboard-accent-dark, var(--app-accent-dark));
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.portal-menu-toggle:hover,
+.portal-menu-toggle:focus-visible {
+    border-color: var(--dashboard-accent, var(--app-accent));
+    background: var(--dashboard-accent-muted, var(--app-accent-soft));
+    color: var(--dashboard-accent-dark, var(--app-accent-dark));
+    box-shadow: 0 10px 20px var(--dashboard-accent-shadow, var(--app-accent-shadow));
+}
+
+.portal-mobile-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 15;
+    display: grid;
+    gap: 6px;
+    width: min(280px, calc(100vw - 40px));
+    padding: 8px;
+    border: 1px solid rgba(217, 226, 236, 0.92);
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.portal-mobile-menu-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.portal-mobile-menu a,
+.portal-mobile-logout {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #334e68;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.portal-mobile-menu a.active {
+    border-color: var(--dashboard-accent, var(--app-accent));
+    background: var(--dashboard-accent, var(--app-accent));
+    color: #ffffff;
+    box-shadow: 0 10px 20px var(--dashboard-accent-shadow, var(--app-accent-shadow));
+}
+
+.portal-mobile-menu a:hover,
+.portal-mobile-logout:hover {
+    border-color: var(--dashboard-accent, var(--app-accent));
+    background: var(--dashboard-accent-muted, var(--app-accent-soft));
+    color: var(--dashboard-accent-dark, var(--app-accent-dark));
+}
+
+.portal-mobile-logout {
+    margin-top: 4px;
+    border-top: 1px solid #d9e2ec;
+    border-radius: 0 0 6px 6px;
+    color: #991b1b;
+}
+
 .admin-page .dashboard-nav a.active,
 .admin-page .card-action,
 .admin-page .content-panel button:not(.ghost-button):not(.danger-button):not(.cancel-registration-button):not(.remove-item-button):not(.modal-close-button) {
@@ -818,6 +913,44 @@
     margin-top: 22px;
 }
 
+.logout-confirm-modal .modal-actions button {
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.logout-confirm-modal .modal-actions {
+    flex-direction: column;
+}
+
+.logout-confirm-modal .ghost-button {
+    background: var(--dashboard-accent-soft, var(--app-accent-soft));
+    color: var(--dashboard-accent-dark, var(--app-accent-dark));
+}
+
+.logout-confirm-modal .ghost-button:hover {
+    background: var(--dashboard-accent-dark, var(--app-accent-dark));
+    color: var(--dashboard-accent-soft, var(--app-accent-soft));
+    box-shadow: inset 0 0 0 2px var(--dashboard-accent-dark, var(--app-accent-dark));
+    transform: translateY(-1px);
+}
+
+.logout-confirm-modal .danger-button {
+    background: #991b1b;
+    color: #ffffff;
+}
+
+.logout-confirm-modal .danger-button:hover {
+    background: #ffffff;
+    color: #991b1b;
+    box-shadow: inset 0 0 0 2px #991b1b;
+    transform: translateY(-1px);
+}
+
 .panel-error {
     color: #991b1b;
     font-weight: 700;
@@ -834,8 +967,15 @@
     }
 
     .dashboard-header {
-        align-items: stretch;
-        flex-direction: column;
+        align-items: center;
+    }
+
+    .portal-mobile-nav {
+        display: block;
+    }
+
+    .dashboard-nav {
+        display: none;
     }
 
     .dashboard-grid {
@@ -914,18 +1054,6 @@
         padding: 18px;
     }
 
-    .dashboard-nav {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 8px;
-        margin-bottom: 16px;
-    }
-
-    .dashboard-nav a {
-        width: 100%;
-        text-align: center;
-    }
-
     .content-panel {
         padding: 18px;
     }
@@ -989,7 +1117,6 @@
     }
 
     .content-panel button,
-    .dashboard-nav a,
     .card-action,
     .secondary-button {
         padding-right: 10px;
