@@ -2,8 +2,6 @@ package rs.ac.bg.fon.backend.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.RegistrationItemDto;
@@ -16,6 +14,7 @@ import rs.ac.bg.fon.backend.mapper.RegistrationItemMapper;
 import rs.ac.bg.fon.backend.repository.RegistrationItemRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
 import rs.ac.bg.fon.backend.repository.TermRepository;
+import rs.ac.bg.fon.backend.services.CurrentUserProvider;
 import rs.ac.bg.fon.backend.services.RegistrationItemService;
 
 import java.util.List;
@@ -26,15 +25,18 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
     private final RegistrationItemRepository registrationItemRepository;
     private final RegistrationRepository registrationRepository;
     private final TermRepository termRepository;
+    private final CurrentUserProvider currentUserProvider;
 
     public RegistrationItemServiceImpl(
             RegistrationItemRepository registrationItemRepository,
             RegistrationRepository registrationRepository,
-            TermRepository termRepository
+            TermRepository termRepository,
+            CurrentUserProvider currentUserProvider
     ) {
         this.registrationItemRepository = registrationItemRepository;
         this.registrationRepository = registrationRepository;
         this.termRepository = termRepository;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @Override
@@ -137,16 +139,8 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
     }
 
     private void ensureCandidateCanAccess(Registration registration) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
-            throw new AccessDeniedException("Access denied.");
-        }
-
-        boolean currentUserIsCandidate = authentication.getAuthorities()
-                .stream()
-                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
-
-        if (currentUserIsCandidate && !registration.getCandidate().getEmail().equals(authentication.getName())) {
+        if (currentUserProvider.hasRole("CANDIDATE")
+                && !registration.getCandidate().getEmail().equals(currentUserProvider.getEmail())) {
             throw new AccessDeniedException("Candidates can access only their own registration items.");
         }
     }
@@ -156,12 +150,8 @@ public class RegistrationItemServiceImpl implements RegistrationItemService {
             return;
         }
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        boolean currentUserIsCandidate = authentication != null && authentication.getAuthorities()
-                .stream()
-                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
-
-        if (!currentUserIsCandidate || !registration.getCandidate().getEmail().equals(authentication.getName())) {
+        if (!currentUserProvider.hasRole("CANDIDATE")
+                || !registration.getCandidate().getEmail().equals(currentUserProvider.getEmail())) {
             throw new AccessDeniedException("Inactive registration items are not accessible.");
         }
     }

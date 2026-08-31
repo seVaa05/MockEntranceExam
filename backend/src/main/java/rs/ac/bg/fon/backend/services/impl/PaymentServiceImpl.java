@@ -7,12 +7,11 @@ import rs.ac.bg.fon.backend.dto.PaymentDto;
 import rs.ac.bg.fon.backend.entities.Administrator;
 import rs.ac.bg.fon.backend.entities.Payment;
 import rs.ac.bg.fon.backend.entities.Registration;
-import rs.ac.bg.fon.backend.entities.RegistrationItem;
 import rs.ac.bg.fon.backend.mapper.PaymentMapper;
 import rs.ac.bg.fon.backend.repository.AdministratorRepository;
-import rs.ac.bg.fon.backend.repository.RegistrationItemRepository;
 import rs.ac.bg.fon.backend.repository.PaymentRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
+import rs.ac.bg.fon.backend.services.PaymentSlipDeliveryService;
 import rs.ac.bg.fon.backend.services.PaymentService;
 
 import java.util.List;
@@ -23,24 +22,18 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final RegistrationRepository registrationRepository;
     private final AdministratorRepository administratorRepository;
-    private final RegistrationItemRepository registrationItemRepository;
-    private final PaymentSlipPdfServiceImpl paymentSlipPdfService;
-    private final PaymentSlipEmailServiceImpl paymentSlipEmailService;
+    private final PaymentSlipDeliveryService paymentSlipDeliveryService;
 
     public PaymentServiceImpl(
             PaymentRepository paymentRepository,
             RegistrationRepository registrationRepository,
             AdministratorRepository administratorRepository,
-            RegistrationItemRepository registrationItemRepository,
-            PaymentSlipPdfServiceImpl paymentSlipPdfService,
-            PaymentSlipEmailServiceImpl paymentSlipEmailService
+            PaymentSlipDeliveryService paymentSlipDeliveryService
     ) {
         this.paymentRepository = paymentRepository;
         this.registrationRepository = registrationRepository;
         this.administratorRepository = administratorRepository;
-        this.registrationItemRepository = registrationItemRepository;
-        this.paymentSlipPdfService = paymentSlipPdfService;
-        this.paymentSlipEmailService = paymentSlipEmailService;
+        this.paymentSlipDeliveryService = paymentSlipDeliveryService;
     }
 
     @Override
@@ -49,9 +42,7 @@ public class PaymentServiceImpl implements PaymentService {
         Registration registration = getRegistration(paymentDto.getRegistrationId());
         Administrator administrator = getAdministrator(paymentDto.getAdministratorId());
         Payment savedPayment = paymentRepository.save(PaymentMapper.mapToPayment(paymentDto, registration, administrator));
-        List<RegistrationItem> registrationItems = registrationItemRepository.findByRegistrationId(registration.getId());
-        byte[] paymentSlipPdf = paymentSlipPdfService.generate(savedPayment, registrationItems);
-        paymentSlipEmailService.sendPaymentSlip(savedPayment, paymentSlipPdf);
+        paymentSlipDeliveryService.deliverPaymentSlip(savedPayment);
         return PaymentMapper.mapToPaymentDto(savedPayment);
     }
 

@@ -2,8 +2,6 @@ package rs.ac.bg.fon.backend.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.RegistrationDto;
@@ -13,9 +11,10 @@ import rs.ac.bg.fon.backend.enumeration.RegistrationStatus;
 import rs.ac.bg.fon.backend.mapper.RegistrationMapper;
 import rs.ac.bg.fon.backend.repository.CandidateRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
+import rs.ac.bg.fon.backend.services.CurrentUserProvider;
+import rs.ac.bg.fon.backend.services.RegistrationExpirationService;
 import rs.ac.bg.fon.backend.services.RegistrationService;
 
-import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -23,10 +22,19 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     private final RegistrationRepository registrationRepository;
     private final CandidateRepository candidateRepository;
+    private final RegistrationExpirationService registrationExpirationService;
+    private final CurrentUserProvider currentUserProvider;
 
-    public RegistrationServiceImpl(RegistrationRepository registrationRepository, CandidateRepository candidateRepository) {
+    public RegistrationServiceImpl(
+            RegistrationRepository registrationRepository,
+            CandidateRepository candidateRepository,
+            RegistrationExpirationService registrationExpirationService,
+            CurrentUserProvider currentUserProvider
+    ) {
         this.registrationRepository = registrationRepository;
         this.candidateRepository = candidateRepository;
+        this.registrationExpirationService = registrationExpirationService;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @Override
@@ -45,7 +53,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     @Transactional
     public RegistrationDto getRegistrationById(Long registrationId) {
-        deactivateExpiredRegistrations();
+        registrationExpirationService.expireOverdueRegistrations();
         Registration registration = getRegistration(registrationId);
         ensureCandidateCanAccess(registration.getCandidate());
         ensureActiveOrCurrentCandidate(registration);
@@ -55,7 +63,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     @Transactional
     public List<RegistrationDto> getAllRegistrations() {
-        deactivateExpiredRegistrations();
+        registrationExpirationService.expireOverdueRegistrations();
         return registrationRepository.findByActiveTrue()
                 .stream()
                 .map(RegistrationMapper::mapToRegistrationDto)
@@ -65,8 +73,8 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     @Transactional
     public List<RegistrationDto> getCurrentCandidateRegistrations() {
-        deactivateExpiredRegistrations();
-        return registrationRepository.findByCandidateEmail(getCurrentUserEmail())
+        registrationExpirationService.expireOverdueRegistrations();
+        return registrationRepository.findByCandidateEmail(currentUserProvider.getEmail())
                 .stream()
                 .map(RegistrationMapper::mapToRegistrationDto)
                 .toList();
@@ -113,41 +121,10 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     private void ensureCandidateCanAccess(Candidate candidate) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
-            throw new AccessDeniedException("Access denied.");
-        }
-
-        boolean currentUserIsCandidate = authentication.getAuthorities()
-                .stream()
-                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
-
-        if (currentUserIsCandidate && !candidate.getEmail().equals(authentication.getName())) {
+        if (currentUserProvider.hasRole("CANDIDATE")
+                && !candidate.getEmail().equals(currentUserProvider.getEmail())) {
             throw new AccessDeniedException("Candidates can access only their own registrations.");
         }
-    }
-
-    private String getCurrentUserEmail() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
-            throw new AccessDeniedException("Access denied.");
-        }
-        return authentication.getName();
-    }
-
-    private void deactivateExpiredRegistrations() {
-        List<Registration> expiredRegistrations =
-                registrationRepository.findByActiveTrueAndCancellationDateBeforeAndStatusNot(
-                        Instant.now(),
-                        RegistrationStatus.PAID
-                );
-
-        expiredRegistrations.forEach(registration -> {
-            registration.setActive(false);
-            registration.setStatus(RegistrationStatus.EXPIRED);
-        });
-
-        registrationRepository.saveAll(expiredRegistrations);
     }
 
     private void ensureActiveOrCurrentCandidate(Registration registration) {
@@ -155,12 +132,8 @@ public class RegistrationServiceImpl implements RegistrationService {
             return;
         }
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        boolean currentUserIsCandidate = authentication != null && authentication.getAuthorities()
-                .stream()
-                .anyMatch(authority -> "ROLE_CANDIDATE".equals(authority.getAuthority()));
-
-        if (!currentUserIsCandidate || !registration.getCandidate().getEmail().equals(authentication.getName())) {
+        if (!currentUserProvider.hasRole("CANDIDATE")
+                || !registration.getCandidate().getEmail().equals(currentUserProvider.getEmail())) {
             throw new AccessDeniedException("Inactive registrations are not accessible.");
         }
     }

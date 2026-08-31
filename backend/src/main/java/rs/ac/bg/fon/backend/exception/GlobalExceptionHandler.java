@@ -1,7 +1,9 @@
 package rs.ac.bg.fon.backend.exception;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -13,63 +15,57 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidLoginException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidLogin(InvalidLoginException exception) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "timestamp", Instant.now(),
-                "status", HttpStatus.UNAUTHORIZED.value(),
-                "error", HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                "message", exception.getMessage()
-        ));
+        return errorResponse(HttpStatus.UNAUTHORIZED, exception.getMessage());
     }
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
-                "timestamp", Instant.now(),
-                "status", HttpStatus.NOT_FOUND.value(),
-                "error", HttpStatus.NOT_FOUND.getReasonPhrase(),
-                "message", exception.getMessage()
-        ));
+        return errorResponse(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<Map<String, Object>> handleUserAlreadyExists(UserAlreadyExistsException exception) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "timestamp", Instant.now(),
-                "status", HttpStatus.CONFLICT.value(),
-                "error", HttpStatus.CONFLICT.getReasonPhrase(),
-                "message", exception.getMessage()
-        ));
+        return errorResponse(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(InvalidJmbgException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidJmbg(InvalidJmbgException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-                "timestamp", Instant.now(),
-                "status", HttpStatus.BAD_REQUEST.value(),
-                "error", HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "message", exception.getMessage()
-        ));
+        return errorResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(CandidateAlreadyRegisteredForTermException.class)
     public ResponseEntity<Map<String, Object>> handleCandidateAlreadyRegisteredForTerm(
             CandidateAlreadyRegisteredForTermException exception
     ) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "timestamp", Instant.now(),
-                "status", HttpStatus.CONFLICT.value(),
-                "error", HttpStatus.CONFLICT.getReasonPhrase(),
-                "message", exception.getMessage()
-        ));
+        return errorResponse(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(PaymentSlipDeliveryException.class)
     public ResponseEntity<Map<String, Object>> handlePaymentSlipDelivery(PaymentSlipDeliveryException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of(
+        return errorResponse(HttpStatus.BAD_GATEWAY, exception.getMessage());
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleEntityNotFound(EntityNotFoundException exception) {
+        return errorResponse(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException exception) {
+        return errorResponse(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException exception) {
+        return errorResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    private ResponseEntity<Map<String, Object>> errorResponse(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(Map.of(
                 "timestamp", Instant.now(),
-                "status", HttpStatus.BAD_GATEWAY.value(),
-                "error", HttpStatus.BAD_GATEWAY.getReasonPhrase(),
-                "message", exception.getMessage()
+                "status", status.value(),
+                "error", status.getReasonPhrase(),
+                "message", message
         ));
     }
 }

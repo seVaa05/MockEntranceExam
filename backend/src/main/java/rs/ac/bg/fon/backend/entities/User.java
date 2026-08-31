@@ -32,7 +32,5 @@ public abstract class User {
     public User() {
     }
 
-    public String getClassName(){
-        return "";
-    };
+    public abstract String getClassName();
 }
