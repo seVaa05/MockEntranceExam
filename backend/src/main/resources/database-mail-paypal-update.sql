@@ -19,6 +19,7 @@ CREATE TABLE mail (
     sent_at datetime DEFAULT NULL,
     registration_id bigint(20) unsigned DEFAULT NULL,
     PRIMARY KEY (id),
+    UNIQUE KEY registration_type (registration_id, type),
     KEY registration_id (registration_id),
     KEY status_created_at (status, created_at),
     CONSTRAINT mail_ibfk_1 FOREIGN KEY (registration_id) REFERENCES registration (id)

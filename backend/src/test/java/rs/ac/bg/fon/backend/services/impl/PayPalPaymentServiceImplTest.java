@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -89,6 +90,37 @@ class PayPalPaymentServiceImplTest {
     }
 
     @Test
+    void createOrderCreatesPendingPaymentWithoutPaymentConfirmedMail() {
+        Registration registration = registration("candidate@example.com", RegistrationStatus.WAITING_FOR_PAYMENT);
+        PayPalOrderResult orderResult = new PayPalOrderResult(
+                "ORDER-1",
+                "PAYER_ACTION_REQUIRED",
+                "https://www.sandbox.paypal.com/checkoutnow?token=ORDER-1",
+                null,
+                null,
+                null,
+                null
+        );
+
+        when(registrationRepository.findById(registration.getId())).thenReturn(Optional.of(registration));
+        when(currentUserProvider.getEmail()).thenReturn("candidate@example.com");
+        when(paymentRepository.existsByRegistrationIdAndPaymentStatus(registration.getId(), PaymentStatus.COMPLETED))
+                .thenReturn(false);
+        when(payPalClient.createOrder(registration.getId(), new BigDecimal("100.00"), "USD"))
+                .thenReturn(orderResult);
+        when(paymentRepository.findByRegistrationId(registration.getId())).thenReturn(Optional.empty());
+        when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> {
+            Payment payment = invocation.getArgument(0);
+            payment.setId(7L);
+            return payment;
+        });
+
+        payPalPaymentService.createOrder(new PayPalCreateOrderRequestDto(registration.getId()));
+
+        verify(mailService, never()).createPaymentConfirmedMail(any(Registration.class));
+    }
+
+    @Test
     void captureOrderCompletesPaymentAndMarksRegistrationPaid() {
         Payment payment = pendingPayPalPayment();
         PayPalOrderResult captureResult = new PayPalOrderResult(
@@ -136,6 +168,22 @@ class PayPalPaymentServiceImplTest {
         assertEquals(PaymentStatus.FAILED, payment.getPaymentStatus());
         assertEquals(RegistrationStatus.WAITING_FOR_PAYMENT, payment.getRegistration().getStatus());
         verify(mailService, never()).createPaymentConfirmedMail(any(Registration.class));
+    }
+
+    @Test
+    void captureOrderRejectsAlreadyCompletedPaymentWithoutCreatingPaymentConfirmedMailAgain() {
+        Payment payment = pendingPayPalPayment();
+        payment.setPaymentStatus(PaymentStatus.COMPLETED);
+        payment.getRegistration().setStatus(RegistrationStatus.PAID);
+
+        when(paymentRepository.findByPaypalOrderId("ORDER-1")).thenReturn(Optional.of(payment));
+        when(currentUserProvider.getEmail()).thenReturn("candidate@example.com");
+
+        assertThrows(PaymentAlreadyCompletedException.class, () -> payPalPaymentService.captureOrder("ORDER-1"));
+
+        verifyNoInteractions(payPalClient);
+        verify(mailService, never()).createPaymentConfirmedMail(any(Registration.class));
+        verifyNoMoreInteractions(mailService);
     }
 
     private Payment pendingPayPalPayment() {

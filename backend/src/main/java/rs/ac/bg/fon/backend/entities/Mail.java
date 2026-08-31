@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 import rs.ac.bg.fon.backend.enumeration.MailStatus;
@@ -21,7 +22,9 @@ import java.time.Instant;
 @Getter
 @Setter
 @Entity
-@Table(name = "mail")
+@Table(name = "mail", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_mail_registration_type", columnNames = {"registration_id", "type"})
+})
 public class Mail {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

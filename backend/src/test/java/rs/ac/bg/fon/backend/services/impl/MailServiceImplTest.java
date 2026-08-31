@@ -12,11 +12,14 @@ import rs.ac.bg.fon.backend.repository.MailRepository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class MailServiceImplTest {
@@ -29,6 +32,8 @@ class MailServiceImplTest {
     @Test
     void createRegistrationVerificationMailCreatesPendingMail() {
         Registration registration = registration();
+        when(mailRepository.findByRegistrationIdAndType(registration.getId(), MailType.REGISTRATION_VERIFICATION))
+                .thenReturn(Optional.empty());
         when(mailRepository.save(any(Mail.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Mail mail = mailService.createRegistrationVerificationMail(registration);
@@ -39,6 +44,45 @@ class MailServiceImplTest {
         assertEquals(MailStatus.PENDING, mail.getStatus());
         assertNotNull(mail.getCreatedAt());
         assertEquals(registration, mail.getRegistration());
+    }
+
+    @Test
+    void createPaymentConfirmedMailCreatesPendingMail() {
+        Registration registration = registration();
+        when(mailRepository.findByRegistrationIdAndType(registration.getId(), MailType.PAYMENT_CONFIRMED))
+                .thenReturn(Optional.empty());
+        when(mailRepository.save(any(Mail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Mail mail = mailService.createPaymentConfirmedMail(registration);
+
+        assertEquals("app@example.com", mail.getSender());
+        assertEquals("candidate@example.com", mail.getRecipient());
+        assertEquals(MailType.PAYMENT_CONFIRMED, mail.getType());
+        assertEquals(MailStatus.PENDING, mail.getStatus());
+        assertNotNull(mail.getCreatedAt());
+        assertEquals(registration, mail.getRegistration());
+    }
+
+    @Test
+    void createPaymentConfirmedMailReturnsExistingMailWhenAlreadyCreated() {
+        Registration registration = registration();
+        Mail existingMail = new Mail(
+                5L,
+                "app@example.com",
+                "candidate@example.com",
+                MailType.PAYMENT_CONFIRMED,
+                MailStatus.PENDING,
+                Instant.now(),
+                null,
+                registration
+        );
+        when(mailRepository.findByRegistrationIdAndType(registration.getId(), MailType.PAYMENT_CONFIRMED))
+                .thenReturn(Optional.of(existingMail));
+
+        Mail mail = mailService.createPaymentConfirmedMail(registration);
+
+        assertEquals(existingMail, mail);
+        verify(mailRepository, never()).save(any(Mail.class));
     }
 
     private Registration registration() {

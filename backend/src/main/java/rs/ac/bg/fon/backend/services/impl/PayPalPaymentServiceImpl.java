@@ -75,8 +75,12 @@ public class PayPalPaymentServiceImpl implements PayPalPaymentService {
                 payPalProperties.getCurrency()
         );
 
-        if (orderResult.getOrderId() == null || orderResult.getApprovalUrl() == null) {
-            throw new PaymentDeclinedException("PayPal did not return a valid approval URL.");
+        if (isBlank(orderResult.getOrderId())) {
+            throw new PaymentDeclinedException("PayPal did not return a valid order id.");
+        }
+
+        if (isBlank(orderResult.getApprovalUrl())) {
+            throw new PaymentDeclinedException("PayPal did not return a valid redirect/approval URL.");
         }
 
         Payment payment = paymentRepository.findByRegistrationId(registration.getId())
@@ -206,5 +210,9 @@ public class PayPalPaymentServiceImpl implements PayPalPaymentService {
         payment.setPaymentStatus(PaymentStatus.FAILED);
         payment.setCompletedAt(null);
         paymentRepository.save(payment);
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

@@ -27,13 +27,13 @@ public class MailServiceImpl implements MailService {
     @Override
     @Transactional
     public Mail createRegistrationVerificationMail(Registration registration) {
-        return createMail(registration, MailType.REGISTRATION_VERIFICATION);
+        return createMailIfMissing(registration, MailType.REGISTRATION_VERIFICATION);
     }
 
     @Override
     @Transactional
     public Mail createPaymentConfirmedMail(Registration registration) {
-        return createMail(registration, MailType.PAYMENT_CONFIRMED);
+        return createMailIfMissing(registration, MailType.PAYMENT_CONFIRMED);
     }
 
     @Override
@@ -58,8 +58,13 @@ public class MailServiceImpl implements MailService {
         mailRepository.save(mail);
     }
 
-    private Mail createMail(Registration registration, MailType type) {
+    private Mail createMailIfMissing(Registration registration, MailType type) {
         validateRegistration(registration);
+        return mailRepository.findByRegistrationIdAndType(registration.getId(), type)
+                .orElseGet(() -> createMail(registration, type));
+    }
+
+    private Mail createMail(Registration registration, MailType type) {
         String sender = mailDeliveryProperties.getFrom();
 
         if (sender == null || sender.isBlank()) {
@@ -85,6 +90,10 @@ public class MailServiceImpl implements MailService {
                 || registration.getCandidate().getEmail() == null
                 || registration.getCandidate().getEmail().isBlank()) {
             throw new IllegalArgumentException("Registration with candidate email is required for mail creation.");
+        }
+
+        if (registration.getId() == null) {
+            throw new IllegalArgumentException("Registration id is required for mail creation.");
         }
     }
 }

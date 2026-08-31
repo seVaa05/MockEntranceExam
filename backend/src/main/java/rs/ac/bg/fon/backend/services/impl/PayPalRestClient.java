@@ -124,7 +124,7 @@ public class PayPalRestClient implements PayPalClient {
         }
     }
 
-    private PayPalOrderResult parseOrderResult(String response) {
+    PayPalOrderResult parseOrderResult(String response) {
         try {
             JsonNode json = objectMapper.readTree(response);
             JsonNode capture = firstCapture(json);
@@ -150,13 +150,26 @@ public class PayPalRestClient implements PayPalClient {
             return null;
         }
 
+        String fallbackApproveUrl = null;
+
         for (JsonNode link : links) {
-            if ("approve".equalsIgnoreCase(textValue(link, "rel"))) {
-                return textValue(link, "href");
+            String rel = textValue(link, "rel");
+            String href = textValue(link, "href");
+
+            if (href == null || href.isBlank()) {
+                continue;
+            }
+
+            if ("payer-action".equalsIgnoreCase(rel)) {
+                return href;
+            }
+
+            if ("approve".equalsIgnoreCase(rel)) {
+                fallbackApproveUrl = href;
             }
         }
 
-        return null;
+        return fallbackApproveUrl;
     }
 
     private JsonNode firstCapture(JsonNode json) {
