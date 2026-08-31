@@ -1,2 +1,2 @@
 # MockEntranceExam
-Web application to applly for the mock entrance exam. This is my project as 3rd year student of Faculty organizational sciences.
+Full-stack Spring Boot and React application for managing mock entrance exam registrations, payments, exam terms, and role-based candidate/admin workflows.
