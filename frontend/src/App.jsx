@@ -1,7 +1,8 @@
 import {useEffect, useState} from "react";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import {useAuth} from "./context/useAuth.js";
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
+import {getHomePathForRole} from "./utils/roleUtils.js";
 import './App.css'
 
 function App(){
@@ -9,6 +10,7 @@ function App(){
   const navigate = useNavigate();
   const [showScrollTop, setShowScrollTop] = useState(false);
   const roleClass = user?.role ? `app-shell-${user.role.toLowerCase()}` : "";
+  const homePath = user ? getHomePathForRole(user.role) : "/login";
 
   useEffect(() => {
     function updateScrollTopVisibility() {
@@ -36,9 +38,9 @@ function App(){
     <div className={`app-shell ${roleClass}`}>
       <header className="app-header">
         <div className="app-header-inner">
-          <strong className="app-brand" aria-label="NJT">
+          <Link className="app-brand" to={homePath} aria-label="Go to dashboard">
             <img src="/njt-logo.png" alt="" />
-          </strong>
+          </Link>
           {user && (
             <button type="button" className="app-logout-button" onClick={handleLogout} aria-label="Logout">
               <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
