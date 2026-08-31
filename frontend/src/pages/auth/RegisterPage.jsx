@@ -76,6 +76,7 @@ function RegisterPage(){
     return (
         <main className="login-page">
             <form className="login-form register-form" onSubmit={handleSubmit} noValidate>
+                <img className="auth-logo" src="/njt-logo.png" alt="NJT" />
                 <h1>Register for the Entrance Exam</h1>
 
                 <div className="form-row">

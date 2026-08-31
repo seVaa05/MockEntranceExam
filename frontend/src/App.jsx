@@ -36,7 +36,9 @@ function App(){
     <div className={`app-shell ${roleClass}`}>
       <header className="app-header">
         <div className="app-header-inner">
-          <strong className="app-brand">NJT</strong>
+          <strong className="app-brand" aria-label="NJT">
+            <img src="/njt-logo.png" alt="" />
+          </strong>
           {user && (
             <button type="button" className="app-logout-button" onClick={handleLogout} aria-label="Logout">
               <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">

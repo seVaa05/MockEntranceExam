@@ -54,6 +54,7 @@ function LoginPage(){
     return(
         <main className="login-page">
             <form className="login-form" onSubmit={handleSubmit} noValidate>
+                <img className="auth-logo" src="/njt-logo.png" alt="NJT" />
                 <h1>Entrance Exam Application</h1>
 
                 <label>

@@ -18,6 +18,16 @@
     box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
 }
 
+.auth-logo {
+    justify-self: center;
+    width: 86px;
+    height: 86px;
+    display: block;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.18);
+}
+
 .register-form {
     max-width: 620px;
 }
@@ -159,6 +169,11 @@
 
     .login-form h1 {
         font-size: 24px;
+    }
+
+    .auth-logo {
+        width: 72px;
+        height: 72px;
     }
 
     .login-form button {
