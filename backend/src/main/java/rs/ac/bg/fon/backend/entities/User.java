@@ -29,7 +29,23 @@ public abstract class User {
     @Column(name = "password", nullable = false, length = 100)
     private String password;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
+    @Column(name = "active", nullable = false)
+    private boolean active = false;
+
     public User() {
+    }
+
+    public User(Long id, String firstName, String lastName, String email, String password) {
+        this.id = id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.emailVerified = false;
+        this.active = false;
     }
 
     public abstract String getClassName();

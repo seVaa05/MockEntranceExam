@@ -33,6 +33,11 @@ public class GlobalExceptionHandler {
         return errorResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
+    @ExceptionHandler(rs.ac.bg.fon.backend.exception.EmailNotVerifiedException.class)
+    public ResponseEntity<Map<String, Object>> handleEmailNotVerified(rs.ac.bg.fon.backend.exception.EmailNotVerifiedException exception) {
+        return errorResponse(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
     @ExceptionHandler(CandidateAlreadyRegisteredForTermException.class)
     public ResponseEntity<Map<String, Object>> handleCandidateAlreadyRegisteredForTerm(
             CandidateAlreadyRegisteredForTermException exception

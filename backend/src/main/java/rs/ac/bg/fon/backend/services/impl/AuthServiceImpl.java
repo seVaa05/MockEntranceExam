@@ -38,6 +38,10 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidLoginException();
         }
 
+        if (!user.isEmailVerified()) {
+            throw new rs.ac.bg.fon.backend.exception.EmailNotVerifiedException(user.getEmail());
+        }
+
         String token = jwtService.generateToken(user);
 
         return new LoginResponseDto(

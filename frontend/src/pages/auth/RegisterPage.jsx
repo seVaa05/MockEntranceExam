@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import {Link} from "react-router-dom";
 import {registerCandidate} from "../../services/authService";
 import './LoginPage.css'
@@ -13,12 +13,25 @@ const emptyForm = {
     address: "",
 };
 
+
 function RegisterPage(){
     const [formData, setFormData] = useState(emptyForm);
     const [fieldErrors, setFieldErrors] = useState({});
     const [registerError, setRegisterError] = useState("");
     const [message, setMessage] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // detect ?verified=true on return from email verification
+    const search = new URLSearchParams(window.location.search);
+    useEffect(() => {
+        const verified = search.get('verified');
+        if (verified === 'true' && sessionStorage.getItem('registrationPending')) {
+            // clear form only after actual verification
+            setFormData(emptyForm);
+            sessionStorage.removeItem('registrationPending');
+            setMessage('Registration completed successfully. Your email address has been verified and your account is now active.');
+        }
+    }, []);
 
     function updateField(field, value) {
         setFormData((currentFormData) => ({...currentFormData, [field]: value}));
@@ -54,7 +67,7 @@ function RegisterPage(){
         setIsSubmitting(true);
 
         try {
-            await registerCandidate({
+                await registerCandidate({
                 firstName: formData.firstName.trim(),
                 lastName: formData.lastName.trim(),
                 email: formData.email.trim(),
@@ -64,8 +77,11 @@ function RegisterPage(){
                 address: formData.address.trim(),
             });
 
-            setFormData(emptyForm);
-            setMessage("Registration was successful. You can now log in.");
+            // keep form data visible while waiting for verification
+            try {
+                sessionStorage.setItem('registrationPending', 'true');
+            } catch (e) {}
+            setMessage("Registration was created. Please verify your email address to activate your account.");
         } catch (requestError) {
             setRegisterError(requestError.response?.data?.message || "Registration could not be completed.");
         } finally {
@@ -161,6 +177,12 @@ function RegisterPage(){
                 <button type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Registering..." : "Register"}
                 </button>
+
+                {message === 'Registration completed successfully. Your email address has been verified and your account is now active.' && (
+                    <p className="registration-text">
+                        <Link to="/login" className="btn">Go to Login</Link>
+                    </p>
+                )}
 
                 <p className="registration-text">
                     Already have an account? <Link to="/login">Login</Link>

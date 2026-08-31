@@ -17,7 +17,7 @@ public class CandidateMapper {
     }
 
     public static Candidate mapToCandidate(CandidateDto candidateDto){
-        return new Candidate(
+        Candidate c = new Candidate(
             candidateDto.getId(),
             candidateDto.getFirstName(),
             candidateDto.getLastName(),
@@ -26,5 +26,9 @@ public class CandidateMapper {
             candidateDto.getJmbg(),
             candidateDto.getPhone(),
             candidateDto.getAddress());
+        // new users are initially unverified and inactive
+        c.setEmailVerified(false);
+        c.setActive(false);
+        return c;
     }
 }

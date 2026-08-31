@@ -1,8 +1,9 @@
-import {useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import ListControls from "../../components/ListControls";
 import {cancelRegistration, getMyRegistrations} from "../../services/registrationService";
 import {getRegistrationItems} from "../../services/registrationItemService";
 import {getTerms} from "../../services/termService";
+import {simulateSuccessfulPayment} from "../../services/paymentService";
 import {formatEnumLabel, getRegistrationStatusClass} from "../../utils/displayFormatters";
 import {useSortedPagination} from "../../utils/useSortedPagination";
 
@@ -14,13 +15,20 @@ function formatStatus(status) {
     return formatEnumLabel(status);
 }
 
+function getInitialPaymentMessage() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("paypalCancelled") ? "PayPal Sandbox payment was cancelled." : "";
+}
+
 function MyRegistrationsPage() {
     const [registrations, setRegistrations] = useState([]);
     const [termsById, setTermsById] = useState({});
     const [error, setError] = useState("");
+    const [message, setMessage] = useState(getInitialPaymentMessage);
     const [isLoading, setIsLoading] = useState(true);
     const [registrationToCancel, setRegistrationToCancel] = useState(null);
     const [isCancelling, setIsCancelling] = useState(false);
+    const [payingRegistrationId, setPayingRegistrationId] = useState(null);
     const registrationSortOptions = useMemo(() => [
         {value: "id", label: "Registration ID", getValue: (registration) => registration.id},
         {value: "status", label: "Status", getValue: (registration) => formatStatus(registration.status)},
@@ -35,6 +43,26 @@ function MyRegistrationsPage() {
             && registration.status !== "EXPIRED";
     }
 
+    function canPayWithPayPal(registration) {
+        return registration.active !== false
+            && registration.status === "WAITING_FOR_PAYMENT";
+    }
+
+    const loadRegistrationData = useCallback(async () => {
+        const [loadedRegistrations, loadedTerms] = await Promise.all([
+            getMyRegistrations(),
+            getTerms(),
+        ]);
+        const loadedTermsById = Object.fromEntries(loadedTerms.map((term) => [term.id, term]));
+        const registrationsWithItems = await Promise.all(loadedRegistrations.map(async (registration) => ({
+            ...registration,
+            items: await getRegistrationItems(registration.id),
+        })));
+
+        setTermsById(loadedTermsById);
+        setRegistrations(registrationsWithItems);
+    }, []);
+
     async function confirmCancelRegistration() {
         if (!registrationToCancel) {
             return;
@@ -42,6 +70,7 @@ function MyRegistrationsPage() {
 
         setIsCancelling(true);
         setError("");
+        setMessage("");
 
         try {
             await cancelRegistration(registrationToCancel.id);
@@ -58,21 +87,26 @@ function MyRegistrationsPage() {
         }
     }
 
+    async function startPayPalPayment(registration) {
+        setPayingRegistrationId(registration.id);
+        setError("");
+        setMessage("");
+
+        try {
+            await simulateSuccessfulPayment(registration.id);
+            await loadRegistrationData();
+            setMessage("Payment completed successfully. Confirmation email has been scheduled.");
+        } catch (requestError) {
+            setError(requestError.response?.data?.message || "Payment could not be completed.");
+        } finally {
+            setPayingRegistrationId(null);
+        }
+    }
+
     useEffect(() => {
         async function loadRegistrations() {
             try {
-                const [loadedRegistrations, loadedTerms] = await Promise.all([
-                    getMyRegistrations(),
-                    getTerms(),
-                ]);
-                const loadedTermsById = Object.fromEntries(loadedTerms.map((term) => [term.id, term]));
-                const registrationsWithItems = await Promise.all(loadedRegistrations.map(async (registration) => ({
-                    ...registration,
-                    items: await getRegistrationItems(registration.id),
-                })));
-
-                setTermsById(loadedTermsById);
-                setRegistrations(registrationsWithItems);
+                await loadRegistrationData();
             } catch {
                 setError("Registrations could not be loaded.");
             } finally {
@@ -81,12 +115,13 @@ function MyRegistrationsPage() {
         }
 
         loadRegistrations();
-    }, []);
+    }, [loadRegistrationData]);
 
     return (
         <section className="content-panel">
             <h2>My Registrations</h2>
             {isLoading && <p>Loading registrations...</p>}
+            {message && <p className="panel-success">{message}</p>}
             {error && <p className="panel-error">{error}</p>}
             {!isLoading && !error && registrations.length === 0 && <p>You do not have registrations yet.</p>}
             {!isLoading && !error && registrations.length > 0 && (
@@ -108,15 +143,28 @@ function MyRegistrationsPage() {
                                 <span>Total cost: {registration.totalCost}</span>
                             </div>
 
-                            {canCancelRegistration(registration) && (
-                                <button
-                                    type="button"
-                                    className="cancel-registration-button"
-                                    onClick={() => setRegistrationToCancel(registration)}
-                                >
-                                    Cancel Registration
-                                </button>
-                            )}
+                            <div className="registration-actions">
+                                {canPayWithPayPal(registration) && (
+                                    <button
+                                        type="button"
+                                        className="paypal-payment-button"
+                                        onClick={() => startPayPalPayment(registration)}
+                                        disabled={payingRegistrationId === registration.id}
+                                    >
+                                        {payingRegistrationId === registration.id ? "Processing..." : "Pay with PayPal Sandbox"}
+                                    </button>
+                                )}
+
+                                {canCancelRegistration(registration) && (
+                                    <button
+                                        type="button"
+                                        className="cancel-registration-button"
+                                        onClick={() => setRegistrationToCancel(registration)}
+                                    >
+                                        Cancel Registration
+                                    </button>
+                                )}
+                            </div>
                         </div>
 
                         <div className="readonly-items">

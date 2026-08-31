@@ -13,10 +13,15 @@ import rs.ac.bg.fon.backend.validation.JmbgValidator;
 
 @Service
 public class CandidateServiceImpl extends UserServiceImpl<Candidate,CandidateDto>{
+
+    private final UserRepository userRepository;
+    private final rs.ac.bg.fon.backend.services.EmailVerificationService emailVerificationService;
+
     public CandidateServiceImpl(
             CandidateRepository candidateRepository,
             UserRepository userRepository,
-            EntityManager entityManager
+            EntityManager entityManager,
+            rs.ac.bg.fon.backend.services.EmailVerificationService emailVerificationService
     ) {
         super(
                 candidateRepository,
@@ -25,12 +30,19 @@ public class CandidateServiceImpl extends UserServiceImpl<Candidate,CandidateDto
                 CandidateMapper::mapToCandidateDto,
                 CandidateMapper::mapToCandidate
         );
+        this.userRepository = userRepository;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @Override
     public CandidateDto createUserDto(CandidateDto userDto) {
         validateJmbg(userDto);
-        return super.createUserDto(userDto);
+        CandidateDto saved = super.createUserDto(userDto);
+        // create verification token and queue verification email
+        userRepository.findById(saved.getId()).ifPresent(user -> {
+            emailVerificationService.createTokenForUser(user);
+        });
+        return saved;
     }
 
     @Override
@@ -45,3 +57,4 @@ public class CandidateServiceImpl extends UserServiceImpl<Candidate,CandidateDto
         }
     }
 }
+

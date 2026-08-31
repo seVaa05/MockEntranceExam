@@ -53,18 +53,30 @@ DROP TABLE IF EXISTS `payment`;
 CREATE TABLE `payment` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `registration_id` bigint(20) unsigned NOT NULL,
-  `administrator_id` bigint(20) unsigned NOT NULL,
+  `administrator_id` bigint(20) unsigned DEFAULT NULL,
   `amount` decimal(10,2) NOT NULL CHECK (`amount` >= 0),
+  `currency` varchar(3) DEFAULT NULL,
+  `payment_status` varchar(30) NOT NULL DEFAULT 'COMPLETED',
+  `payment_provider` varchar(30) NOT NULL DEFAULT 'ADMINISTRATIVE',
+  `paypal_order_id` varchar(100) DEFAULT NULL,
+  `paypal_capture_id` varchar(100) DEFAULT NULL,
   `deadline` datetime NOT NULL,
   `recorded_at` datetime NOT NULL,
+  `completed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `registration_id` (`registration_id`),
+  UNIQUE KEY `paypal_order_id` (`paypal_order_id`),
+  UNIQUE KEY `paypal_capture_id` (`paypal_capture_id`),
   KEY `administrator_id` (`administrator_id`),
   CONSTRAINT `payment_ibfk_1` FOREIGN KEY (`registration_id`) REFERENCES `registration` (`id`),
   CONSTRAINT `payment_ibfk_2` FOREIGN KEY (`administrator_id`) REFERENCES `administrator` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `payment` */
+
+/*Table structure for table `mail` */
+
+DROP TABLE IF EXISTS `mail`;
 
 /*Table structure for table `registration` */
 
@@ -86,6 +98,28 @@ CREATE TABLE `registration` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `registration` */
+
+/*Table structure for table `mail` */
+
+CREATE TABLE `mail` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `sender` varchar(100) NOT NULL,
+  `recipient` varchar(100) NOT NULL,
+  `type` varchar(50) NOT NULL,
+  `status` varchar(30) NOT NULL,
+  `created_at` datetime NOT NULL,
+  `sent_at` datetime DEFAULT NULL,
+  `registration_id` bigint(20) unsigned DEFAULT NULL,
+  `email_verification_token_id` bigint(20) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email_verification_token_id` (`email_verification_token_id`),
+  KEY `registration_id` (`registration_id`),
+  KEY `status_created_at` (`status`,`created_at`),
+  CONSTRAINT `mail_ibfk_1` FOREIGN KEY (`registration_id`) REFERENCES `registration` (`id`),
+  CONSTRAINT `mail_ibfk_2` FOREIGN KEY (`email_verification_token_id`) REFERENCES `email_verification_token` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+/*Data for the table `mail` */
 
 /*Table structure for table `registration_item` */
 
@@ -132,12 +166,32 @@ CREATE TABLE `user` (
   `last_name` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
   `password` varchar(100) NOT NULL,
+  `email_verified` tinyint(1) NOT NULL DEFAULT 1,
   `active` tinyint(1) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `user` */
+
+/*Table structure for table `email_verification_token` */
+
+DROP TABLE IF EXISTS `email_verification_token`;
+
+CREATE TABLE `email_verification_token` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `token` varchar(100) NOT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used` tinyint(1) NOT NULL DEFAULT 0,
+  `used_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `token` (`token`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `email_verification_token_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+/*Data for the table `email_verification_token` */
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

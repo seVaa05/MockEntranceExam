@@ -10,6 +10,21 @@ export async function createPayment(paymentData) {
     return response.data;
 }
 
+export async function simulateSuccessfulPayment(registrationId) {
+    const response = await apiClient.post(`/payments/${registrationId}/simulate-success`);
+    return response.data;
+}
+
+export async function createPayPalOrder(registrationId) {
+    const response = await apiClient.post("/payments/paypal/create-order", {registrationId});
+    return response.data;
+}
+
+export async function capturePayPalOrder(orderId) {
+    const response = await apiClient.post(`/payments/paypal/${orderId}/capture`);
+    return response.data;
+}
+
 export async function updatePayment(paymentId, paymentData) {
     const response = await apiClient.put(`/payments/${paymentId}`, paymentData);
     return response.data;
