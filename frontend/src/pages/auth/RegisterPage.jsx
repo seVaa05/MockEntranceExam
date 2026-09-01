@@ -1,6 +1,7 @@
 import {useState, useEffect} from "react";
-import {Link} from "react-router-dom";
-import {registerCandidate} from "../../services/authService";
+import {Link, useNavigate} from "react-router-dom";
+import {registerCandidate, exchangeVerificationCode} from "../../services/authService";
+import { useAuth } from "../../context/useAuth";
 import './LoginPage.css'
 
 const emptyForm = {
@@ -21,9 +22,34 @@ function RegisterPage(){
     const [message, setMessage] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // detect ?verified=true on return from email verification
+    // detect ?verified=true or ?code= on return from email verification
     const search = new URLSearchParams(window.location.search);
+    const { setAuthFromResponse } = useAuth();
+    const navigate = useNavigate();
+
     useEffect(() => {
+        const code = search.get('code');
+        if (code) {
+            // attempt exchange
+            (async () => {
+                setMessage('Verifying your account and signing you in...');
+                try {
+                    const resp = await exchangeVerificationCode(code);
+                    // set auth state using context helper
+                    if (setAuthFromResponse) setAuthFromResponse(resp);
+                    // remove code from URL
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('code');
+                    window.history.replaceState({}, document.title, url.toString());
+                    // navigate to candidate dashboard
+                    navigate('/candidate', { replace: true });
+                } catch (ex) {
+                    setMessage('Verification failed or code expired. Please login manually.');
+                }
+            })();
+            return;
+        }
+
         const verified = search.get('verified');
         if (verified === 'true' && sessionStorage.getItem('registrationPending')) {
             // clear form only after actual verification

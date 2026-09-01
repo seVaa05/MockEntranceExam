@@ -21,6 +21,15 @@ export function AuthProvider({children}) {
         return loggedUser;
     }
 
+    // accept a login response object and set auth state (used after exchange)
+    function setAuthFromResponse(loginResponse) {
+        if (!loginResponse) return;
+        localStorage.setItem("accessToken", loginResponse.token);
+        localStorage.setItem("token", loginResponse.token);
+        localStorage.setItem("user", JSON.stringify(loginResponse));
+        setUser(loginResponse);
+    }
+
     function logout() {
         localStorage.removeItem("accessToken");
         localStorage.removeItem("token");
@@ -32,6 +41,7 @@ export function AuthProvider({children}) {
         user,
         login,
         logout,
+        setAuthFromResponse,
         isAuthenticated: Boolean(user),
     }), [user]);
 
