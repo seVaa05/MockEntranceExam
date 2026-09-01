@@ -7,10 +7,20 @@ import rs.ac.bg.fon.backend.entities.Registration;
 
 public class PaymentMapper {
     public static PaymentDto mapToPaymentDto(Payment payment){
+        Long registrationId = null;
+        Long administratorId = null;
+
+        if (payment.getRegistration() != null) {
+            registrationId = payment.getRegistration().getId();
+        }
+        if (payment.getAdministrator() != null) {
+            administratorId = payment.getAdministrator().getId();
+        }
+
         return new PaymentDto(
                 payment.getId(),
-                payment.getRegistration().getId(),
-                payment.getAdministrator().getId(),
+                registrationId,
+                administratorId,
                 payment.getAmount(),
                 payment.getDeadline(),
                 payment.getRecordedAt());
