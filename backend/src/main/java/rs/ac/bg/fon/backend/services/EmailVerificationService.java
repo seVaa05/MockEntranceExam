@@ -4,5 +4,5 @@ import rs.ac.bg.fon.backend.entities.User;
 
 public interface EmailVerificationService {
     String createTokenForUser(User user);
-    void verifyToken(String token);
+    String verifyToken(String token);
 }

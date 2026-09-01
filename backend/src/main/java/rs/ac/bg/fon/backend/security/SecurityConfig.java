@@ -39,8 +39,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/candidates").permitAll()
                         // allow frontend that posts to /candidates (no /api prefix) during registration
                         .requestMatchers(HttpMethod.POST, "/candidates").permitAll()
-                        // allow verification link to be accessed without auth
-                        .requestMatchers(HttpMethod.GET, "/api/auth/verify-email").permitAll()
+                        // explicitly allow verification link endpoint without auth (all methods)
+                        .requestMatchers("/api/auth/verify-email").permitAll()
+                        // allow exchange of one-time verification code without auth
+                        .requestMatchers(HttpMethod.POST, "/api/auth/exchange-verification-code").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/terms/candidate-counts").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/terms/candidates.pdf").hasRole("ADMINISTRATOR")
