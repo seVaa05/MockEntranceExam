@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import rs.ac.bg.fon.backend.dto.PaymentDto;
+import rs.ac.bg.fon.backend.dto.RegistrationDto;
 import rs.ac.bg.fon.backend.services.PaymentService;
 
 import java.net.URI;
@@ -31,6 +32,11 @@ public class PaymentController {
     public ResponseEntity<PaymentDto> createPayment(@RequestBody PaymentDto paymentDto) {
         PaymentDto savedPayment = paymentService.createPayment(paymentDto);
         return ResponseEntity.created(URI.create("/api/payments/" + savedPayment.getId())).body(savedPayment);
+    }
+
+    @PostMapping("/{registrationId}/simulate-success")
+    public ResponseEntity<RegistrationDto> simulateSuccessfulPayment(@PathVariable Long registrationId) {
+        return ResponseEntity.ok(paymentService.simulateSuccessfulPayment(registrationId));
     }
 
     @GetMapping("/{id}")

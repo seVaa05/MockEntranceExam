@@ -95,7 +95,7 @@ function MyRegistrationsPage() {
         try {
             await simulateSuccessfulPayment(registration.id);
             await loadRegistrationData();
-            setMessage("Payment completed successfully. Confirmation email has been scheduled.");
+            setMessage("Payment completed successfully.");
         } catch (requestError) {
             setError(requestError.response?.data?.message || "Payment could not be completed.");
         } finally {

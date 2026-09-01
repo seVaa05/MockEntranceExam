@@ -1,16 +1,22 @@
 package rs.ac.bg.fon.backend.services.impl;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.bg.fon.backend.dto.PaymentDto;
+import rs.ac.bg.fon.backend.dto.RegistrationDto;
 import rs.ac.bg.fon.backend.entities.Administrator;
 import rs.ac.bg.fon.backend.entities.Payment;
 import rs.ac.bg.fon.backend.entities.Registration;
+import rs.ac.bg.fon.backend.enumeration.RegistrationStatus;
+import rs.ac.bg.fon.backend.exception.RegistrationPaymentStatusException;
 import rs.ac.bg.fon.backend.mapper.PaymentMapper;
+import rs.ac.bg.fon.backend.mapper.RegistrationMapper;
 import rs.ac.bg.fon.backend.repository.AdministratorRepository;
 import rs.ac.bg.fon.backend.repository.PaymentRepository;
 import rs.ac.bg.fon.backend.repository.RegistrationRepository;
+import rs.ac.bg.fon.backend.services.CurrentUserProvider;
 import rs.ac.bg.fon.backend.services.PaymentSlipDeliveryService;
 import rs.ac.bg.fon.backend.services.PaymentService;
 
@@ -23,17 +29,20 @@ public class PaymentServiceImpl implements PaymentService {
     private final RegistrationRepository registrationRepository;
     private final AdministratorRepository administratorRepository;
     private final PaymentSlipDeliveryService paymentSlipDeliveryService;
+    private final CurrentUserProvider currentUserProvider;
 
     public PaymentServiceImpl(
             PaymentRepository paymentRepository,
             RegistrationRepository registrationRepository,
             AdministratorRepository administratorRepository,
-            PaymentSlipDeliveryService paymentSlipDeliveryService
+            PaymentSlipDeliveryService paymentSlipDeliveryService,
+            CurrentUserProvider currentUserProvider
     ) {
         this.paymentRepository = paymentRepository;
         this.registrationRepository = registrationRepository;
         this.administratorRepository = administratorRepository;
         this.paymentSlipDeliveryService = paymentSlipDeliveryService;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @Override
@@ -86,6 +95,23 @@ public class PaymentServiceImpl implements PaymentService {
         paymentRepository.deleteById(paymentId);
     }
 
+    @Override
+    @Transactional
+    public RegistrationDto simulateSuccessfulPayment(Long registrationId) {
+        ensureCurrentUserIsCandidate();
+
+        Registration registration = getRegistration(registrationId);
+        ensureCurrentCandidateOwns(registration);
+
+        if (registration.getStatus() != RegistrationStatus.WAITING_FOR_PAYMENT) {
+            throw new RegistrationPaymentStatusException(registrationId, registration.getStatus());
+        }
+
+        registration.setStatus(RegistrationStatus.PAID);
+        Registration savedRegistration = registrationRepository.save(registration);
+        return RegistrationMapper.mapToRegistrationDto(savedRegistration);
+    }
+
     private Registration getRegistration(Long registrationId) {
         return registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new EntityNotFoundException("Registration not found with id: " + registrationId));
@@ -94,5 +120,18 @@ public class PaymentServiceImpl implements PaymentService {
     private Administrator getAdministrator(Long administratorId) {
         return administratorRepository.findById(administratorId)
                 .orElseThrow(() -> new EntityNotFoundException("Administrator not found with id: " + administratorId));
+    }
+
+    private void ensureCurrentUserIsCandidate() {
+        if (!currentUserProvider.hasRole("CANDIDATE")) {
+            throw new AccessDeniedException("Only candidates can pay for registrations.");
+        }
+    }
+
+    private void ensureCurrentCandidateOwns(Registration registration) {
+        String currentUserEmail = currentUserProvider.getEmail();
+        if (registration.getCandidate() == null || !currentUserEmail.equals(registration.getCandidate().getEmail())) {
+            throw new AccessDeniedException("Candidates can pay only their own registrations.");
+        }
     }
 }

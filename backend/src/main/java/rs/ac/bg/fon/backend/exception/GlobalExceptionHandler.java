@@ -45,6 +45,13 @@ public class GlobalExceptionHandler {
         return errorResponse(HttpStatus.CONFLICT, exception.getMessage());
     }
 
+    @ExceptionHandler(RegistrationPaymentStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleRegistrationPaymentStatus(
+            RegistrationPaymentStatusException exception
+    ) {
+        return errorResponse(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
     @ExceptionHandler(PaymentSlipDeliveryException.class)
     public ResponseEntity<Map<String, Object>> handlePaymentSlipDelivery(PaymentSlipDeliveryException exception) {
         return errorResponse(HttpStatus.BAD_GATEWAY, exception.getMessage());
